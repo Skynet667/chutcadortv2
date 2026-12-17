@@ -1,0 +1,1734 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chut, ça dort !</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap">
+<style>
+:root{
+  --night:#06283d;
+  --night2:#0d4a63;
+  --floor:#0a3550;
+  --cream:#fff4d6;
+  --ink:#06283d;
+  --sun:#ffcb47;
+  --coral:#ff6b6b;
+  --mint:#6ee7b7;
+  color-scheme:dark
+}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  background:var(--night);
+  background-image:radial-gradient(circle at 50% -10%,var(--night2),var(--night) 65%);
+  color:var(--cream);
+  font:600 14px Nunito,system-ui,sans-serif;
+  min-height:100vh;
+  user-select:none;
+  -webkit-user-select:none
+}
+main{
+  max-width:460px;
+  margin:auto;
+  padding-block:8px 28px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  text-align:center
+}
+.top-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-bottom:4px
+}
+.top-spacer{width:68px}
+h1{font:800 32px/1.1 "Baloo 2",system-ui,sans-serif;margin:0;color:var(--sun)}
+.hud{display:flex;justify-content:space-between;gap:6px;margin:8px 0}
+.pill{
+  flex:1;min-width:0;
+  border:2px solid #ffffff2a;
+  border-radius:99px;
+  padding:4px 2px;
+  font-size:11px;
+  background:#ffffff08
+}
+.pill b{
+  display:block;
+  font:800 16px "Baloo 2",system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap
+}
+.combo-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin:0 0 6px;padding:4px 12px;border-radius:99px;
+  background:#ffffff12;font-size:12px;font-weight:800;
+  transition:background .25s ease,border-color .25s ease
+}
+.combo-bar.clutch{
+  background:#ff6b6b2b;
+  border:1px solid var(--coral);
+  color:#ffd6d6
+}
+.combo-badge{
+  color:var(--sun);
+  font-family:"Baloo 2",system-ui,sans-serif;
+  font-size:14px
+}
+.quest-box{
+  margin:0 0 6px;padding:6px 12px;border-radius:14px;
+  background:#ffffff0e;border:1px solid #ffffff22;
+  font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:8px
+}
+.quest-box.done{
+  background:#6ee7b722;border-color:#6ee7b788;color:var(--mint)
+}
+#msg{min-height:38px;margin:0 0 6px;display:flex;align-items:center;justify-content:center}
+#board{
+  display:grid;grid-template-columns:repeat(7,1fr);gap:3px;
+  background:var(--floor);padding:6px;border-radius:18px;
+  touch-action:manipulation;-webkit-touch-callout:none;
+  width:100%;max-width:max(230px,calc((100vh - 410px) * .875));
+  margin:auto;box-shadow:0 10px 24px #0006
+}
+.t{
+  position:relative;aspect-ratio:1;min-width:0;border:0;padding:0;
+  border-radius:35%;background:var(--c);
+  box-shadow:inset 0 -5px 0 #0003,inset 0 4px 0 #fff6;
+  display:grid;place-items:center;cursor:pointer;
+  color:var(--ink);font:800 min(6vw,26px)/1 "Baloo 2",system-ui,sans-serif;
+  animation:drop .45s cubic-bezier(.3,1.7,.5,1) backwards;
+  transition:transform .2s ease,box-shadow .2s ease
+}
+.t span{display:flex;align-items:center;justify-content:center;position:relative;z-index:1;animation:pop .4s cubic-bezier(.3,1.8,.5,1)}
+.t:focus-visible{outline:3px solid var(--cream)}
+.t.open{background:#ffffff0d;box-shadow:none;color:var(--sun);border-radius:8px;cursor:default;animation:none}
+.t.awake{background:var(--coral);animation:shake .5s}
+.t.press{transform:scale(.84);box-shadow:0 0 0 4px #fff}
+.t.marked{box-shadow:inset 0 0 0 4px var(--ink),0 0 0 2px #fff}
+.t.marked span,.mk{
+  width:76%;aspect-ratio:1;border-radius:50%;
+  background:var(--ink);border:3px solid #fff;
+  display:grid;place-items:center;font-size:.72em;line-height:1
+}
+.art-svg{display:block;width:100%;height:100%}
+.t.open .art-svg{width:84%;height:84%}
+.tools{display:flex;gap:8px;margin-top:10px}
+.btn{
+  flex:1;min-width:0;border:0;border-radius:16px;padding:8px 6px;
+  background:var(--cream);color:var(--ink);
+  font:800 14px/1.2 "Baloo 2",system-ui,sans-serif;
+  box-shadow:0 5px 0 #0005;cursor:pointer
+}
+.btn small{display:block;font:600 11px Nunito,system-ui,sans-serif}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #0005}
+.btn[aria-pressed=true]{background:var(--sun)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible{outline:3px solid var(--coral)}
+.row{display:flex;gap:8px;margin-top:10px}
+#gauge{margin:8px 0 0;font-weight:800;letter-spacing:1px}
+.sub-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}
+.chip{
+  border:0;border-radius:99px;padding:7px 14px;
+  background:#ffffff1f;color:var(--cream);
+  font:800 12px Nunito,system-ui,sans-serif;cursor:pointer
+}
+.chip:hover{background:#ffffff2e}
+details{margin-top:14px;text-align:left;border:2px solid #ffffff2a;border-radius:14px;padding:10px 14px}
+summary{cursor:pointer;font-weight:800}
+details p{margin:8px 0 0}
+
+/* Écran d'accueil */
+#title-screen{
+  position:fixed;inset:0;z-index:6;
+  background:var(--night);
+  background-image:radial-gradient(circle at 50% 0%,var(--night2),var(--night) 70%);
+  display:grid;place-items:center;padding:20px;overflow:auto
+}
+.home-card{
+  width:min(100%,380px);
+  background:#0a3550cc;
+  border:2px solid #ffffff26;
+  border-radius:28px;
+  padding:24px 20px;
+  text-align:center;
+  box-shadow:0 20px 50px #0009;
+  animation:pop .4s cubic-bezier(.25,1.4,.4,1)
+}
+.home-emblems{
+  display:flex;justify-content:center;gap:10px;
+  margin-bottom:10px
+}
+.home-emblems .em-box{
+  width:50px;height:50px;
+  background:#ffffff14;border-radius:16px;padding:6px;
+  display:grid;place-items:center
+}
+.home-title{
+  font:800 34px/1.08 "Baloo 2",system-ui,sans-serif;
+  margin:0;color:var(--sun)
+}
+.home-sub{
+  margin:6px 0 16px;font-size:13px;color:#fff4d6cc
+}
+.home-stats{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:8px;
+  margin-bottom:16px
+}
+.home-stat{
+  background:#06283d99;border:1px solid #ffffff1f;
+  border-radius:16px;padding:8px 6px
+}
+.home-stat b{
+  display:block;font:800 17px "Baloo 2",system-ui,sans-serif;color:var(--cream)
+}
+.home-stat small{font-size:11px;color:#fff4d6aa}
+.home-play{
+  width:100%;border:0;border-radius:18px;padding:13px 16px;
+  background:var(--sun);color:var(--ink);
+  font:800 19px/1.15 "Baloo 2",system-ui,sans-serif;
+  box-shadow:0 6px 0 #b88300;cursor:pointer;
+  margin-bottom:10px
+}
+.home-play small{display:block;font:700 12px Nunito,system-ui,sans-serif;opacity:.88}
+.home-play:active{transform:translateY(3px);box-shadow:0 3px 0 #b88300}
+.home-daily{
+  width:100%;border:2px solid #ffcb4788;border-radius:16px;
+  padding:9px 12px;background:#ffcb471a;color:var(--cream);
+  font:800 14px/1.2 "Baloo 2",system-ui,sans-serif;
+  cursor:pointer;margin-bottom:14px
+}
+.home-daily small{display:block;font:600 11px Nunito,system-ui,sans-serif;color:#fff4d6cc}
+.home-grid{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:8px
+}
+.home-tile{
+  border:1px solid #ffffff24;border-radius:16px;
+  padding:10px 8px;background:#ffffff10;color:var(--cream);
+  font:800 13px Nunito,system-ui,sans-serif;cursor:pointer
+}
+.home-tile:hover{background:#ffffff1e}
+.home-foot{
+  margin-top:14px;display:flex;justify-content:center;gap:14px
+}
+.home-foot button{
+  background:none;border:0;color:#fff4d6b3;
+  text-decoration:underline;font:700 12px Nunito,system-ui,sans-serif;cursor:pointer
+}
+
+#end,#home,#map,#badges,#pet-modal{
+  position:fixed;inset:0;background:#031622d9;
+  display:grid;place-items:center;padding:20px;z-index:7
+}
+#pet-modal{z-index:9}
+#end>div,#home>div,#map>div,#badges>div,#pet-modal>div{
+  max-height:90vh;overflow:auto;background:var(--cream);color:var(--ink);
+  border-radius:26px;padding:22px;width:min(100%,356px);
+  animation:pop .45s cubic-bezier(.3,1.7,.5,1)
+}
+#end h2,#home h2,#map h2,#badges h2,#pet-modal h2{font:800 24px/1.2 "Baloo 2",system-ui,sans-serif;margin:0}
+#end .big{font-size:38px;margin:8px 0}
+#end .btn,#home .btn,#map .btn,#badges .btn,#pet-modal .btn{background:var(--sun);width:100%;font-size:17px;margin-top:8px}
+.fx{
+  position:fixed;pointer-events:none;z-index:11;
+  font:800 22px "Baloo 2",system-ui,sans-serif;
+  color:var(--sun);text-shadow:0 2px 0 #000a;white-space:nowrap
+}
+.bit{width:12px;height:12px;border-radius:4px}
+
+#clutch-banner{
+  position:fixed;inset:0;pointer-events:none;z-index:12;
+  display:grid;place-items:center;padding:20px;
+}
+#clutch-banner .card{
+  background:linear-gradient(135deg,#08324b,#062133);
+  border:3px solid var(--sun);
+  border-radius:24px;
+  padding:16px 26px;
+  text-align:center;
+  box-shadow:0 18px 48px #000a,0 0 32px #ffcb4755;
+  animation:clutchPop 1.45s cubic-bezier(.22,1.25,.36,1) forwards;
+}
+#clutch-banner.danger .card{
+  border-color:var(--coral);
+  box-shadow:0 18px 48px #000a,0 0 38px #ff6b6b77;
+}
+#clutch-banner .icon{font-size:44px;line-height:1.1;display:block}
+#clutch-banner strong{
+  display:block;margin-top:4px;
+  font:800 clamp(22px,6vw,30px)/1.1 "Baloo 2",system-ui,sans-serif;
+  color:var(--sun);letter-spacing:.5px;text-transform:uppercase;
+}
+#clutch-banner.danger strong{color:var(--coral)}
+#clutch-banner small{display:block;margin-top:4px;font-size:13px;opacity:.9}
+@keyframes clutchPop{
+  0%{opacity:0;transform:scale(.45) translateY(20px)}
+  18%{opacity:1;transform:scale(1.08) translateY(0)}
+  28%{transform:scale(1)}
+  78%{opacity:1;transform:scale(1)}
+  100%{opacity:0;transform:scale(1.12) translateY(-14px)}
+}
+
+#msg.coach{
+  background:var(--cream);color:var(--ink);border-radius:14px;
+  padding:8px 10px;min-height:58px;font-size:13px
+}
+#msg.coach span{display:block}
+#msg.coach b{font-weight:800;color:#b8325f}
+#coachbar{display:flex;justify-content:center;gap:8px;margin:0 0 8px}
+#coachbar button{
+  border:0;border-radius:99px;padding:7px 16px;
+  font:800 13px Nunito,system-ui,sans-serif;cursor:pointer
+}
+#next{background:var(--sun);color:var(--ink)}
+#skip{background:#ffffff1f;color:var(--cream)}
+#nodes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-height:48vh;overflow:auto;padding:4px;margin:10px 0 14px}
+#nodes button{
+  aspect-ratio:1;min-width:0;border:0;border-radius:50%;padding:0;
+  background:var(--floor);color:var(--cream);
+  font:800 17px/1 "Baloo 2",system-ui,sans-serif;cursor:pointer
+}
+#nodes small{display:block;font-size:8px;margin-top:2px}
+#nodes .gold{background:#8a5a00}
+#nodes .here{outline:4px solid var(--coral)}
+#nodes button:disabled{opacity:.4}
+.link{
+  display:block;width:100%;background:none;border:0;color:var(--ink);
+  text-decoration:underline;font:800 13px Nunito,system-ui,sans-serif;
+  margin-top:10px;cursor:pointer
+}
+sup{font:800 .5em "Baloo 2",system-ui,sans-serif;color:var(--sun);position:absolute;right:-6px;top:-4px;background:var(--night);padding:1px 4px;border-radius:6px}
+
+/* Refuge & fiche détaillée */
+.refuge-sec-title{
+  margin:12px 0 6px;text-align:left;
+  font:800 12px Nunito,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.5px;opacity:.75
+}
+.zoo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.pet-card{
+  margin:0;background:#06283d12;border-radius:14px;
+  padding:8px 4px;border:1px solid #06283d18;color:var(--ink);cursor:pointer;
+  transition:transform .2s ease;display:flex;flex-direction:column;align-items:center;gap:4px
+}
+.pet-card .pic{width:46px;height:46px;display:grid;place-items:center}
+.pet-card .name{font:800 11px/1.15 Nunito,system-ui,sans-serif}
+.pet-card small{display:block;font:700 10px Nunito,system-ui,sans-serif;opacity:.78}
+.pet-card:disabled{opacity:.55;cursor:default}
+.pet-card.bounce{animation:pop .45s cubic-bezier(.3,1.8,.5,1)}
+
+.detail-hero{
+  width:92px;height:92px;margin:8px auto 10px;
+  background:#06283d14;border-radius:22px;padding:10px;
+  display:grid;place-items:center
+}
+.detail-meta{
+  background:#06283d12;border-radius:14px;padding:10px 12px;
+  text-align:left;font-size:12px;margin-bottom:10px
+}
+.detail-meta div+div{margin-top:4px}
+.detail-fact{
+  text-align:left;font-size:13px;line-height:1.45;margin:0 0 12px
+}
+.wiki-link{
+  display:block;text-align:center;
+  background:#0d4a63;color:#fff4d6;text-decoration:none;
+  border-radius:14px;padding:10px 12px;font:800 13px Nunito,system-ui,sans-serif;
+  margin-bottom:6px
+}
+.wiki-note{
+  display:block;text-align:center;font-size:10px;opacity:.7;margin-bottom:6px
+}
+
+.badge-list{display:flex;flex-direction:column;gap:8px;margin:12px 0;text-align:left}
+.badge-item{
+  background:#06283d12;border-radius:14px;padding:10px 12px;
+  display:flex;justify-content:space-between;align-items:center;gap:8px
+}
+.badge-item.done{background:#22c55e24;border:1px solid #22c55e66}
+.badge-item strong{display:block;font-size:13px}
+.badge-item span{font-size:11px;opacity:.85}
+.badge-tag{font:800 11px Nunito,system-ui,sans-serif;white-space:nowrap}
+.go{position:relative;outline:4px solid #fff;outline-offset:1px;animation:ring .9s ease-in-out infinite!important;z-index:2}
+.go::after{content:"👆";position:absolute;right:-6px;bottom:-14px;font-size:22px;pointer-events:none}
+.t.look{outline:3px solid #fff;background:#ffcb4740}
+.go.many::after{content:none}
+@keyframes ring{50%{transform:scale(1.12);outline-color:var(--sun)}}
+#how{position:fixed;inset:0;z-index:8;background:#031622f2;display:flex;overflow:auto;padding:16px}
+#how>div{margin:auto;width:min(100%,360px);background:var(--cream);color:var(--ink);border-radius:26px;padding:18px}
+#how h2{font:800 26px/1.15 "Baloo 2",system-ui,sans-serif;margin:0 0 12px}
+#art{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--floor);border-radius:18px;padding:10px;width:min(100%,240px);margin:auto}
+#art i{aspect-ratio:1;border-radius:10px;background:#ffffff14;color:var(--sun);display:grid;place-items:center;font:800 30px/1 "Baloo 2",system-ui,sans-serif;font-style:normal}
+#art i.b{background:var(--c,#ff7a9c);border-radius:35%;box-shadow:inset 0 -5px 0 #0003,inset 0 4px 0 #fff6}
+#htext{font-size:17px;line-height:1.4;min-height:96px;margin:12px 0}
+#dots{letter-spacing:6px;margin-bottom:10px}
+#how .btn{width:100%;background:var(--sun);font-size:19px;padding:12px}
+#how .link{padding:6px}
+body.guided .t:not(.open):not(.go),body.guided .tools .btn:not(.go),body.guided .row{filter:brightness(.35)}
+body.guided.free .t:not(.open){filter:none}
+body.guided #msg.coach{font-size:17px;line-height:1.35;border:4px solid var(--sun)}
+#daily{
+  display:block;width:100%;margin-top:8px;
+  border:2px solid var(--sun);border-radius:16px;
+  background:#ffcb4722;color:var(--cream);
+  font:800 15px "Baloo 2",system-ui,sans-serif;padding:4px 8px;cursor:pointer
+}
+#daily small{display:block;font:600 11px Nunito,system-ui,sans-serif}
+@keyframes drop{from{transform:translateY(-40px) scale(.3);opacity:0}}
+@keyframes pop{from{transform:scale(0) rotate(-40deg)}}
+@keyframes shake{20%,60%{transform:translateX(-6px) rotate(-8deg)}40%,80%{transform:translateX(6px) rotate(8deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="title-screen">
+  <div class="home-card">
+    <div class="home-emblems" id="home-emblems"></div>
+    <h2 class="home-title">Chut, ça dort !</h2>
+    <p class="home-sub">Déduis où dorment les monstres et libère les animaux sans faire de bruit.</p>
+    <div class="home-stats">
+      <div class="home-stat"><b id="hs-lv">1</b><small>Niveau max</small></div>
+      <div class="home-stat"><b id="hs-sc">0</b><small>Score</small></div>
+      <div class="home-stat"><b id="hs-zoo">0/30</b><small>Refuge</small></div>
+    </div>
+    <button class="home-play" id="hs-play">
+      <span id="hs-play-label">Jouer</span>
+      <small id="hs-play-sub">Niveau 1</small>
+    </button>
+    <button class="home-daily" id="daily"></button>
+    <div class="home-grid">
+      <button class="home-tile" id="hs-refuge">🏡 Refuge</button>
+      <button class="home-tile" id="hs-carte">🗺️ Carte</button>
+      <button class="home-tile" id="hs-succes">🏆 Succès</button>
+      <button class="home-tile" id="hs-rules">🎓 Règles</button>
+    </div>
+    <div class="home-foot">
+      <button type="button" id="hs-snd">🔊 Son activé</button>
+      <button type="button" id="hs-tut">Partie guidée</button>
+    </div>
+  </div>
+</div>
+
+<main>
+  <div class="top-bar">
+    <button class="chip" id="to-home">🏠 Accueil</button>
+    <h1>Chut, ça dort !</h1>
+    <div class="top-spacer"></div>
+  </div>
+  <div class="hud">
+    <div class="pill">Niveau<b id="lv"></b></div>
+    <div class="pill">Score<b id="sc"></b></div>
+    <div class="pill">Animaux<b id="an"></b></div>
+    <div class="pill">Monstres<b id="mo"></b></div>
+    <div class="pill">Vies<b id="hp"></b></div>
+  </div>
+  <div class="combo-bar" id="tension-bar">
+    <span>Combo : <span class="combo-badge" id="cmb">×1</span></span>
+    <span id="goal">3 ⭐ : 3 ❤️</span>
+  </div>
+  <div class="quest-box" id="quest" hidden>
+    <span id="q-text"></span>
+    <span id="q-reward">+150 · +1 ⚡</span>
+  </div>
+  <p id="msg" aria-live="polite"></p>
+  <div id="coachbar" hidden><button id="next">C'est parti</button><button id="skip">Passer le tuto</button></div>
+  <div id="board"></div>
+  <p id="gauge"></p>
+  <div class="tools"><button class="btn" data-m="boom" aria-pressed="false" hidden>💥 Utiliser un Boum<small id="bm"></small></button></div>
+  <div class="row">
+    <button class="btn" id="hint"></button>
+    <button class="btn" id="snd">🔊 Son</button>
+  </div>
+  <div class="sub-actions">
+    <button class="chip" id="replay">🎓 Règles</button>
+    <button class="chip" id="refuge">🏡 Refuge</button>
+    <button class="chip" id="carte">🗺️ Carte</button>
+    <button class="chip" id="succes">🏆 Succès</button>
+  </div>
+  <details>
+    <summary>Comment jouer</summary>
+    <p>Des monstres dorment sous certains blocs, des animaux sont coincés sous d'autres. <b>Libère tous les animaux</b> sans réveiller les monstres.</p>
+    <p>Un chiffre indique combien de monstres dorment dans les 8 cases autour.</p>
+    <p><b>Touche</b> un bloc pour le retirer. <b>Maintiens ton doigt</b> (ou clic droit) pour marquer un monstre 🌙.</p>
+    <p>Après <b>5 blocs d'affilée</b> sans réveiller personne, tu gagnes un Boum. Il fait sauter la case touchée et 4 voisines, et chaque animal libéré par un Boum déclenche une autre explosion.</p>
+  </details>
+</main>
+
+<div id="clutch-banner" hidden aria-live="assertive">
+  <div class="card">
+    <span class="icon" id="cb-icon">⚡</span>
+    <strong id="cb-title">Dernier animal !</strong>
+    <small id="cb-sub">Plus qu'un à libérer…</small>
+  </div>
+</div>
+
+<div id="home" hidden>
+  <div>
+    <h2>Mon refuge</h2>
+    <p id="zc"></p>
+    <div id="zoo"></div>
+    <button class="btn" id="back">Retour au jeu</button>
+  </div>
+</div>
+
+<div id="pet-modal" hidden>
+  <div>
+    <h2 id="pm-title"></h2>
+    <div class="detail-hero" id="pm-art"></div>
+    <div class="detail-meta" id="pm-meta"></div>
+    <p class="detail-fact" id="pm-fact"></p>
+    <a class="wiki-link" id="pm-wiki" target="_blank" rel="noopener noreferrer">Ouvrir la fiche Wikipédia ↗</a>
+    <span class="wiki-note">Lien externe vers Wikipédia</span>
+    <button class="btn" id="pm-close">Fermer la fiche</button>
+  </div>
+</div>
+
+<div id="badges" hidden>
+  <div>
+    <h2>Succès</h2>
+    <p id="bc"></p>
+    <div class="badge-list" id="b-list"></div>
+    <button class="btn" id="bback">Retour au jeu</button>
+  </div>
+</div>
+
+<div id="how" hidden>
+  <div>
+    <h2 id="htitle"></h2>
+    <div id="art"></div>
+    <p id="htext"></p>
+    <div id="dots"></div>
+    <button class="btn" id="hnext"></button>
+    <button class="link" id="hskip">Passer</button>
+    <button class="link" id="hplay">Essayer la partie guidée</button>
+  </div>
+</div>
+
+<div id="map" hidden>
+  <div>
+    <h2>La carte</h2>
+    <p id="mnext"></p>
+    <div id="nodes"></div>
+    <button class="btn" id="mback">Retour au jeu</button>
+  </div>
+</div>
+
+<div id="end" hidden>
+  <div>
+    <h2 id="et"></h2>
+    <p class="big" id="eb"></p>
+    <p id="ep"></p>
+    <button class="btn" id="go"></button>
+    <button class="link" id="share" hidden>Copier mon résultat</button>
+    <button class="link" id="tomap">Voir la carte</button>
+  </div>
+</div>
+
+<script>
+const W=7,H=8,N=W*H,COL=['#ff7a9c','#59c9ff','#ffcb47','#8fe388'];
+const MON=['👹','👾','👻','🐲'];
+
+function svgAnimal(kind,tint='#ffcb47',accent='#fff4d6'){
+  const ink='#06283d';
+  if(kind==='cat'){
+    return `<svg class="art-svg" viewBox="0 0 64 64" aria-hidden="true">
+      <polygon points="13,27 17,9 29,22" fill="${tint}" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/>
+      <polygon points="51,27 47,9 35,22" fill="${tint}" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/>
+      <polygon points="16,24 18,14 26,22" fill="#ff9ebb"/>
+      <polygon points="48,24 46,14 38,22" fill="#ff9ebb"/>
+      <ellipse cx="32" cy="37" rx="21" ry="17" fill="${tint}" stroke="${ink}" stroke-width="2.5"/>
+      <circle cx="24" cy="35" r="3.4" fill="${ink}"/><circle cx="40" cy="35" r="3.4" fill="${ink}"/>
+      <circle cx="23" cy="34" r="1.2" fill="#fff"/><circle cx="39" cy="34" r="1.2" fill="#fff"/>
+      <polygon points="29,40 35,40 32,44" fill="#ff6b6b"/>
+      <path d="M26,46 Q29,49 32,45 Q35,49 38,46" stroke="${ink}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <path d="M12,38 L20,39 M12,43 L20,42 M52,38 L44,39 M52,43 L44,42" stroke="${ink}" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>`;
+  }
+  if(kind==='dog'){
+    return `<svg class="art-svg" viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M16,24 C8,24 6,38 12,46 C15,49 19,44 19,35 Z" fill="${accent}" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M48,24 C56,24 58,38 52,46 C49,49 45,44 45,35 Z" fill="${accent}" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/>
+      <ellipse cx="32" cy="36" rx="19" ry="17" fill="${tint}" stroke="${ink}" stroke-width="2.5"/>
+      <circle cx="25" cy="33" r="3.3" fill="${ink}"/><circle cx="39" cy="33" r="3.3" fill="${ink}"/>
+      <ellipse cx="32" cy="39" rx="5" ry="3.6" fill="${ink}"/>
+      <path d="M29,45 Q32,48 35,45" stroke="${ink}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <path d="M30,46 Q32,53 35,47" fill="#ff7a9c" stroke="${ink}" stroke-width="1.8"/>
+    </svg>`;
+  }
+  if(kind==='rabbit'){
+    return `<svg class="art-svg" viewBox="0 0 64 64" aria-hidden="true">
+      <ellipse cx="23" cy="17" rx="5.5" ry="14" fill="${tint}" stroke="${ink}" stroke-width="2.4"/>
+      <ellipse cx="23" cy="17" rx="2.5" ry="9" fill="#ff9ebb"/>
+      <ellipse cx="41" cy="17" rx="5.5" ry="14" fill="${tint}" stroke="${ink}" stroke-width="2.4"/>
+      <ellipse cx="41" cy="17" rx="2.5" ry="9" fill="#ff9ebb"/>
+      <ellipse cx="32" cy="41" rx="19" ry="15" fill="${tint}" stroke="${ink}" stroke-width="2.5"/>
+      <circle cx="25" cy="39" r="3.1" fill="${ink}"/><circle cx="39" cy="39" r="3.1" fill="${ink}"/>
+      <circle cx="32" cy="44" r="2.8" fill="#ff6b6b"/>
+      <path d="M27,48 Q32,51 37,48" stroke="${ink}" stroke-width="2" fill="none" stroke-linecap="round"/>
+    </svg>`;
+  }
+  if(kind==='fox'){
+    return `<svg class="art-svg" viewBox="0 0 64 64" aria-hidden="true">
+      <polygon points="12,26 15,8 30,21" fill="${tint}" stroke="${ink}" stroke-width="2.4" stroke-linejoin="round"/>
+      <polygon points="52,26 49,8 34,21" fill="${tint}" stroke="${ink}" stroke-width="2.4" stroke-linejoin="round"/>
+      <polygon points="15,23 16,13 25,21" fill="${ink}"/>
+      <polygon points="49,23 48,13 39,21" fill="${ink}"/>
+      <path d="M11,31 L32,54 L53,31 L32,20 Z" fill="${tint}" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M15,35 L32,54 L49,35 L32,41 Z" fill="${accent}"/>
+      <circle cx="24" cy="33" r="3" fill="${ink}"/><circle cx="40" cy="33" r="3" fill="${ink}"/>
+      <circle cx="32" cy="47" r="3.2" fill="${ink}"/>
+    </svg>`;
+  }
+  if(kind==='owl'){
+    return `<svg class="art-svg" viewBox="0 0 64 64" aria-hidden="true">
+      <ellipse cx="32" cy="35" rx="20" ry="20" fill="${tint}" stroke="${ink}" stroke-width="2.5"/>
+      <circle cx="23" cy="31" r="8" fill="${accent}" stroke="${ink}" stroke-width="2.2"/>
+      <circle cx="41" cy="31" r="8" fill="${accent}" stroke="${ink}" stroke-width="2.2"/>
+      <circle cx="23" cy="31" r="3.8" fill="${ink}"/><circle cx="41" cy="31" r="3.8" fill="${ink}"/>
+      <circle cx="22" cy="30" r="1.4" fill="#fff"/><circle cx="40" cy="30" r="1.4" fill="#fff"/>
+      <polygon points="28,37 36,37 32,45" fill="#ff9f1c" stroke="${ink}" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>`;
+  }
+  if(kind==='hedgehog'){
+    return `<svg class="art-svg" viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M12,38 L10,24 L19,28 L22,14 L29,24 L35,12 L41,24 L50,18 L52,34 Z" fill="${accent}" stroke="${ink}" stroke-width="2.3" stroke-linejoin="round"/>
+      <ellipse cx="34" cy="42" rx="19" ry="12" fill="${tint}" stroke="${ink}" stroke-width="2.4"/>
+      <circle cx="42" cy="40" r="2.8" fill="${ink}"/>
+      <circle cx="53" cy="43" r="3.4" fill="${ink}"/>
+    </svg>`;
+  }
+  if(kind==='monkey'){
+    return `<svg class="art-svg" viewBox="0 0 64 64" aria-hidden="true">
+      <circle cx="13" cy="35" r="7.5" fill="${tint}" stroke="${ink}" stroke-width="2.4"/>
+      <circle cx="51" cy="35" r="7.5" fill="${tint}" stroke="${ink}" stroke-width="2.4"/>
+      <circle cx="13" cy="35" r="4" fill="${accent}"/>
+      <circle cx="51" cy="35" r="4" fill="${accent}"/>
+      <circle cx="32" cy="34" r="18" fill="${tint}" stroke="${ink}" stroke-width="2.5"/>
+      <ellipse cx="32" cy="40" rx="12.5" ry="10" fill="${accent}"/>
+      <circle cx="26" cy="32" r="3" fill="${ink}"/><circle cx="38" cy="32" r="3" fill="${ink}"/>
+      <circle cx="30" cy="39" r="1.5" fill="${ink}"/><circle cx="34" cy="39" r="1.5" fill="${ink}"/>
+      <path d="M27,44 Q32,48 37,44" stroke="${ink}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    </svg>`;
+  }
+  if(kind==='elephant'){
+    return `<svg class="art-svg" viewBox="0 0 64 64" aria-hidden="true">
+      <ellipse cx="14" cy="34" rx="9" ry="15" fill="${accent}" stroke="${ink}" stroke-width="2.4"/>
+      <ellipse cx="50" cy="34" rx="9" ry="15" fill="${accent}" stroke="${ink}" stroke-width="2.4"/>
+      <circle cx="32" cy="32" r="17" fill="${tint}" stroke="${ink}" stroke-width="2.5"/>
+      <path d="M28,38 L28,51 C28,55 35,55 35,50 L35,44" fill="${tint}" stroke="${ink}" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="25" cy="29" r="3" fill="${ink}"/><circle cx="39" cy="29" r="3" fill="${ink}"/>
+    </svg>`;
+  }
+  if(kind==='panda'){
+    return `<svg class="art-svg" viewBox="0 0 64 64" aria-hidden="true">
+      <circle cx="16" cy="18" r="7.5" fill="${ink}"/><circle cx="48" cy="18" r="7.5" fill="${ink}"/>
+      <ellipse cx="32" cy="36" rx="21" ry="17" fill="${accent}" stroke="${ink}" stroke-width="2.5"/>
+      <ellipse cx="23" cy="35" rx="5" ry="6.8" transform="rotate(-12 23 35)" fill="${ink}"/>
+      <ellipse cx="41" cy="35" rx="5" ry="6.8" transform="rotate(12 41 35)" fill="${ink}"/>
+      <circle cx="23" cy="34" r="1.8" fill="#fff"/><circle cx="41" cy="34" r="1.8" fill="#fff"/>
+      <ellipse cx="32" cy="42" rx="4" ry="2.7" fill="${ink}"/>
+    </svg>`;
+  }
+  if(kind==='bigcat'){
+    return `<svg class="art-svg" viewBox="0 0 64 64" aria-hidden="true">
+      <polygon points="14,26 17,11 28,22" fill="${tint}" stroke="${ink}" stroke-width="2.4" stroke-linejoin="round"/>
+      <polygon points="50,26 47,11 36,22" fill="${tint}" stroke="${ink}" stroke-width="2.4" stroke-linejoin="round"/>
+      <ellipse cx="32" cy="37" rx="21" ry="17" fill="${tint}" stroke="${ink}" stroke-width="2.5"/>
+      <path d="M28,19 L32,26 L36,19" stroke="${ink}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <circle cx="24" cy="35" r="3.2" fill="${ink}"/><circle cx="40" cy="35" r="3.2" fill="${ink}"/>
+      <polygon points="29,40 35,40 32,44" fill="#ff7a9c"/>
+      <path d="M26,46 Q32,50 38,46" stroke="${ink}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    </svg>`;
+  }
+  if(kind==='okapi'){
+    return `<svg class="art-svg" viewBox="0 0 64 64" aria-hidden="true">
+      <line x1="25" y1="18" x2="23" y2="9" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>
+      <line x1="39" y1="18" x2="41" y2="9" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="23" cy="9" r="3" fill="${tint}"/><circle cx="41" cy="9" r="3" fill="${tint}"/>
+      <ellipse cx="14" cy="25" rx="7" ry="4" transform="rotate(-18 14 25)" fill="${tint}" stroke="${ink}" stroke-width="2.2"/>
+      <ellipse cx="50" cy="25" rx="7" ry="4" transform="rotate(18 50 25)" fill="${tint}" stroke="${ink}" stroke-width="2.2"/>
+      <ellipse cx="32" cy="36" rx="18" ry="18" fill="${tint}" stroke="${ink}" stroke-width="2.5"/>
+      <circle cx="25" cy="32" r="3" fill="${ink}"/><circle cx="39" cy="32" r="3" fill="${ink}"/>
+      <ellipse cx="32" cy="43" rx="7" ry="5" fill="${accent}"/>
+    </svg>`;
+  }
+  if(kind==='pangolin'){
+    return `<svg class="art-svg" viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M12,44 C12,24 26,14 42,18 L52,36 L44,48 L18,48 Z" fill="${tint}" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M20,25 L34,25 M17,33 L36,33 M16,41 L38,41" stroke="${ink}" stroke-width="2.4" stroke-linecap="round"/>
+      <circle cx="45" cy="32" r="2.8" fill="${ink}"/>
+    </svg>`;
+  }
+  if(kind==='cetacean'){
+    return `<svg class="art-svg" viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M10,38 C10,20 34,14 52,28 C57,32 56,42 46,44 C32,47 10,48 10,38 Z" fill="${tint}" stroke="${ink}" stroke-width="2.5"/>
+      <path d="M30,20 L34,11 L38,21" fill="${tint}" stroke="${ink}" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M22,39 Q34,43 48,37" stroke="${accent}" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <circle cx="44" cy="33" r="2.8" fill="${ink}"/>
+    </svg>`;
+  }
+  return `<svg class="art-svg" viewBox="0 0 64 64" aria-hidden="true">
+    <path d="M16,24 L9,19 M16,29 L8,29 M16,34 L9,39" stroke="#ff7a9c" stroke-width="3" stroke-linecap="round"/>
+    <path d="M48,24 L55,19 M48,29 L56,29 M48,34 L55,39" stroke="#ff7a9c" stroke-width="3" stroke-linecap="round"/>
+    <ellipse cx="32" cy="36" rx="19" ry="16" fill="${tint}" stroke="${ink}" stroke-width="2.5"/>
+    <circle cx="25" cy="34" r="3" fill="${ink}"/><circle cx="39" cy="34" r="3" fill="${ink}"/>
+    <path d="M27,43 Q32,47 37,43" stroke="${ink}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+  </svg>`;
+}
+
+const ANIMALS=[
+  {id:'cat_common',tier:'common',art:svgAnimal('cat','#ffcb47','#ffe8a3'),
+   name:'Chat domestique',category:'Domestique · Rareté indicative : courante',
+   fact:"Le chat domestique (Felis catus) vit près des humains depuis des millénaires et reste très présent dans les foyers.",
+   wiki:'https://fr.wikipedia.org/wiki/Chat'},
+  {id:'dog_common',tier:'common',art:svgAnimal('dog','#ff9f68','#ffd6ba'),
+   name:'Chien domestique',category:'Domestique · Rareté indicative : courante',
+   fact:"Premier animal domestiqué par l'humain, le chien possède une ouïe et un odorat très fins pour détecter les bruits nocturnes.",
+   wiki:'https://fr.wikipedia.org/wiki/Chien'},
+  {id:'rabbit_common',tier:'common',art:svgAnimal('rabbit','#ffd6e0','#fff0f5'),
+   name:'Lapin de garenne',category:'Sauvage · UICN : Quasi menacé (NT)',
+   fact:"Originaire d'Europe et d'Afrique du Nord, le lapin de garenne vit souvent dans des réseaux de terriers appelés garennes.",
+   wiki:'https://fr.wikipedia.org/wiki/Oryctolagus_cuniculus'},
+  {id:'fox_common',tier:'common',art:svgAnimal('fox','#ff7a45','#fff4d6'),
+   name:'Renard roux',category:'Sauvage · UICN : Préoccupation mineure (LC)',
+   fact:"Très adaptable, le renard roux chasse surtout au crépuscule et la nuit, à l'écoute des petits mouvements sous la végétation.",
+   wiki:'https://fr.wikipedia.org/wiki/Renard_roux'},
+  {id:'owl_common',tier:'common',art:svgAnimal('owl','#90e0ef','#fff4d6'),
+   name:'Chouette hulotte',category:'Sauvage · UICN : Préoccupation mineure (LC)',
+   fact:"Grâce à la structure de ses plumes, son vol est très silencieux : une alliée discrète des forêts et parcs nocturnes.",
+   wiki:'https://fr.wikipedia.org/wiki/Chouette_hulotte'},
+  {id:'hedgehog_common',tier:'common',art:svgAnimal('hedgehog','#c9ada7','#6d597a'),
+   name:'Hérisson commun',category:'Sauvage · UICN : Quasi menacé (NT)',
+   fact:"Nocturne et insectivore, le hérisson d'Europe se met en boule grâce à un muscle circulaire lorsqu'il se sent menacé.",
+   wiki:'https://fr.wikipedia.org/wiki/H%C3%A9risson_commun'},
+  {id:'macaque_common',tier:'common',art:svgAnimal('monkey','#b5838d','#ffcdb2'),
+   name:'Macaque rhésus',category:'Sauvage · UICN : Préoccupation mineure (LC)',
+   fact:"Présent dans une grande partie de l'Asie du Sud et de l'Est, ce singe vit en groupes sociaux très organisés.",
+   wiki:'https://fr.wikipedia.org/wiki/Macaque_rh%C3%A9sus'},
+  {id:'bush_elephant_common',tier:'common',art:svgAnimal('elephant','#a8dadc','#e0fbfc'),
+   name:"Éléphant de savane d'Afrique",category:'Sauvage · UICN : En danger (EN)',
+   fact:"Plus grand mammifère terrestre actuel, il utilise sa trompe sensible et de vastes réseaux de communication.",
+   wiki:'https://fr.wikipedia.org/wiki/%C3%89l%C3%A9phant_de_savane_d%27Afrique'},
+  {id:'golden_retriever_common',tier:'common',art:svgAnimal('dog','#f6bd60','#fde4cf'),
+   name:'Golden Retriever',category:'Domestique · Rareté indicative : courante',
+   fact:"Race canine très répandue dans le monde, réputée pour son tempérament sociable et sa facilité d'apprentissage.",
+   wiki:'https://fr.wikipedia.org/wiki/Golden_Retriever'},
+  {id:'magpie_common',tier:'common',art:svgAnimal('owl','#72efdd','#f8f9fa'),
+   name:'Pie bavarde',category:'Sauvage · UICN : Préoccupation mineure (LC)',
+   fact:"Facilement reconnaissable à son plumage noir et blanc à reflets irisés, la pie est un oiseau très observateur.",
+   wiki:'https://fr.wikipedia.org/wiki/Pie_bavarde'},
+
+  {id:'birman_rare',tier:'rare',art:svgAnimal('cat','#f4e8c1','#ffffff'),
+   name:'Sacré de Birmanie',category:'Domestique · Rareté indicative : peu courante',
+   fact:"Reconnaissable à son pelage clair, ses extrémités foncées et ses « gants » blancs aux pattes, il est apprécié pour son calme.",
+   wiki:'https://fr.wikipedia.org/wiki/Sacr%C3%A9_de_Birmanie'},
+  {id:'basenji_rare',tier:'rare',art:svgAnimal('dog','#e09f5a','#fff3e0'),
+   name:'Basenji',category:'Domestique · Rareté indicative : rare',
+   fact:"Originaire d'Afrique centrale, le Basenji est réputé pour sa discrétion : il n'aboie pas comme la plupart des chiens.",
+   wiki:'https://fr.wikipedia.org/wiki/Basenji'},
+  {id:'red_panda_rare',tier:'rare',art:svgAnimal('fox','#e85d3f','#fff4d6'),
+   name:'Petit panda',category:'Sauvage · UICN : En danger (EN)',
+   fact:"Aussi appelé panda roux, il vit dans les forêts d'altitude de l'Himalaya et se nourrit surtout de pousses de bambou.",
+   wiki:'https://fr.wikipedia.org/wiki/Petit_panda'},
+  {id:'snow_leopard_rare',tier:'rare',art:svgAnimal('bigcat','#e2ece9','#fff8e7'),
+   name:'Panthère des neiges',category:'Sauvage · UICN : Vulnérable (VU)',
+   fact:"Adaptée aux hautes montagnes d'Asie centrale, elle possède une longue queue épaisse qui l'aide à garder l'équilibre.",
+   wiki:'https://fr.wikipedia.org/wiki/Panth%C3%A8re_des_neiges'},
+  {id:'okapi_rare',tier:'rare',art:svgAnimal('okapi','#7f4f24','#fff4d6'),
+   name:'Okapi',category:'Sauvage · UICN : En danger (EN)',
+   fact:"Malgré les zébrures sur ses pattes, l'okapi est apparenté à la girafe et vit dans les forêts denses d'Afrique centrale.",
+   wiki:'https://fr.wikipedia.org/wiki/Okapi'},
+  {id:'pangolin_rare',tier:'rare',art:svgAnimal('pangolin','#b08968','#ede0d4'),
+   name:'Pangolin à longue queue',category:'Sauvage · UICN : Quasi menacé (NT)',
+   fact:"Recouvert d'écailles protectrices articulées, ce pangolin grimpe facilement dans les arbres des forêts tropicales.",
+   wiki:'https://fr.wikipedia.org/wiki/Pangolin_%C3%A0_longue_queue'},
+  {id:'howler_rare',tier:'rare',art:svgAnimal('monkey','#9c6644','#e6ccb2'),
+   name:'Singes hurleurs (Alouatta)',category:'Sauvage · UICN : Préoccupation mineure (LC)',
+   fact:"Connus pour leurs vocalisations graves qui portent loin dans la canopée, ils vivent dans les forêts d'Amérique centrale et du Sud.",
+   wiki:'https://fr.wikipedia.org/wiki/Alouatta'},
+  {id:'forest_elephant_rare',tier:'rare',art:svgAnimal('elephant','#8ecae6','#caf0f8'),
+   name:"Éléphant de forêt d'Afrique",category:'Sauvage · UICN : En danger critique (CR)',
+   fact:"Plus petit que l'éléphant de savane, il vit dans les forêts denses d'Afrique centrale et de l'Ouest et joue un rôle clé pour les graines.",
+   wiki:'https://fr.wikipedia.org/wiki/%C3%89l%C3%A9phant_de_for%C3%AAt_d%27Afrique'},
+  {id:'giant_panda_rare',tier:'rare',art:svgAnimal('panda','#fff9eb','#ffffff'),
+   name:'Grand panda',category:'Sauvage · UICN : Vulnérable (VU)',
+   fact:"Endémique des montagnes du centre de la Chine, le grand panda passe une grande partie de sa journée à manger du bambou.",
+   wiki:'https://fr.wikipedia.org/wiki/Grand_panda'},
+  {id:'snowy_owl_rare',tier:'rare',art:svgAnimal('owl','#caf0f8','#ffffff'),
+   name:'Harfang des neiges',category:'Sauvage · UICN : Vulnérable (VU)',
+   fact:"Grand hibou des régions arctiques au plumage très clair, il peut chasser de jour comme de nuit selon la saison.",
+   wiki:'https://fr.wikipedia.org/wiki/Harfang_des_neiges'},
+
+  {id:'amur_leopard_legend',tier:'legend',art:svgAnimal('bigcat','#ffd166','#fff3b0'),
+   name:"Panthère de l'Amour",category:'Sauvage · UICN : En danger critique (CR)',
+   fact:"Sous-espèce de léopard de l'Extrême-Orient russe et du nord-est de la Chine, elle fait partie des félins les plus rares au monde.",
+   wiki:'https://fr.wikipedia.org/wiki/Panth%C3%A8re_de_l%27Amour'},
+  {id:'vaquita_legend',tier:'legend',art:svgAnimal('cetacean','#48cae4','#caf0f8'),
+   name:'Marsouin du Pacifique (Vaquita)',category:'Sauvage · UICN : En danger critique (CR)',
+   fact:"Plus petit cétacé connu et l'un des mammifères marins les plus menacés, il vit uniquement dans le nord du golfe de Californie.",
+   wiki:'https://fr.wikipedia.org/wiki/Marsouin_du_Pacifique'},
+  {id:'kakapo_legend',tier:'legend',art:svgAnimal('owl','#80ed99','#d8f3dc'),
+   name:'Kakapo',category:'Sauvage · UICN : En danger critique (CR)',
+   fact:"Perroquet nocturne de Nouvelle-Zélande incapable de voler, il est protégé par des programmes de conservation très suivis.",
+   wiki:'https://fr.wikipedia.org/wiki/Kakapo'},
+  {id:'javan_rhino_legend',tier:'legend',art:svgAnimal('elephant','#90be6d','#f9c74f'),
+   name:'Rhinocéros de Java',category:'Sauvage · UICN : En danger critique (CR)',
+   fact:"Autrefois répandu en Asie du Sud-Est, il est aujourd'hui très rare et protégé en Indonésie.",
+   wiki:'https://fr.wikipedia.org/wiki/Rhinoc%C3%A9ros_de_Java'},
+  {id:'saola_legend',tier:'legend',art:svgAnimal('okapi','#f4a261','#ffe8d6'),
+   name:'Saola',category:'Sauvage · UICN : En danger critique (CR)',
+   fact:"Découvert scientifiquement en 1992 dans la chaîne Annamitique, ce bovidé forestier est surnommé la « licorne d'Asie ».",
+   wiki:'https://fr.wikipedia.org/wiki/Saola'},
+  {id:'axolotl_legend',tier:'legend',art:svgAnimal('salamander','#ffafcc','#ffc8dd'),
+   name:'Axolotl',category:'Sauvage · UICN : En danger critique (CR)',
+   fact:"Originaire des lacs de la vallée de Mexico, cette salamandre conserve ses branchies externes à l'âge adulte.",
+   wiki:'https://fr.wikipedia.org/wiki/Axolotl'},
+  {id:'sumatran_orangutan_legend',tier:'legend',art:svgAnimal('monkey','#f77f00','#fcbf49'),
+   name:'Orang-outan de Sumatra',category:'Sauvage · UICN : En danger critique (CR)',
+   fact:"Grand singe arboricole vivant dans les forêts humides de Sumatra, il construit chaque soir un nid dans les branches.",
+   wiki:'https://fr.wikipedia.org/wiki/Orang-outan_de_Sumatra'},
+  {id:'amami_rabbit_legend',tier:'legend',art:svgAnimal('rabbit','#9b5de5','#f15bb5'),
+   name:"Lapin d'Amami",category:'Sauvage · UICN : En danger (EN)',
+   fact:"Espèce endémique des îles d'Amami Oshima et Tokuno au Japon, il présente des oreilles plus courtes que beaucoup d'autres lapins.",
+   wiki:'https://fr.wikipedia.org/wiki/Lapin_d%27Amami'},
+  {id:'north_atlantic_right_whale_legend',tier:'legend',art:svgAnimal('cetacean','#577590','#f9c74f'),
+   name:'Baleine noire de l’Atlantique Nord',category:'Sauvage · UICN : En danger critique (CR)',
+   fact:"Espèce de baleine à fanons très menacée qui effectue de longues migrations le long des côtes atlantiques d'Amérique du Nord.",
+   wiki:'https://fr.wikipedia.org/wiki/Baleine_noire_de_l%27Atlantique_Nord'},
+  {id:'hawksbill_turtle_legend',tier:'legend',art:svgAnimal('pangolin','#43aa8b','#90be6d'),
+   name:'Tortue imbriquée',category:'Sauvage · UICN : En danger critique (CR)',
+   fact:"Tortue marine des récifs tropicaux reconnaissable à ses écailles qui se chevauchent et à son bec effilé.",
+   wiki:'https://fr.wikipedia.org/wiki/Tortue_imbriqu%C3%A9e'}
+];
+
+const byId=id=>ANIMALS.find(a=>a.id===id);
+const COMMON_LIST=ANIMALS.filter(a=>a.tier==='common');
+const RARE_LIST=ANIMALS.filter(a=>a.tier==='rare');
+const LEGEND_LIST=ANIMALS.filter(a=>a.tier==='legend');
+
+const BADGE_DEFS=[
+  {id:'first_boom',title:'Premier Boum',desc:'Déclencher ta première explosion Boum',reward:'+1 💥'},
+  {id:'chain_2',title:'Réaction en chaîne',desc:'Atteindre un Méga-Boum (chaîne ×2 ou plus)',reward:'+1 💥'},
+  {id:'streak_3',title:'Mains légères',desc:'Réussir 3 niveaux sans perdre de vie',reward:'🔦 +1 Veilleuse'},
+  {id:'zoo_10',title:'Gardien du refuge',desc:'Découvrir 10 animaux différents',reward:'+1 💥'},
+  {id:'score_5k',title:'Chasseur de nuit',desc:'Atteindre 5 000 points au total',reward:'🔦 +1 Veilleuse'}
+];
+
+const rnd=n=>Math.random()*n|0;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const NB=[...Array(N).keys()].map(i=>{
+  const r=i/W|0,c=i%W,o=[];
+  for(let y=r-1;y<=r+1;y++)for(let x=c-1;x<=c+1;x++)if((y!==r||x!==c)&&x>=0&&y>=0&&x<W&&y<H)o.push(y*W+x);
+  return o;
+});
+const num=(mons,i)=>NB[i].filter(j=>mons.has(j)).length;
+
+function solvable(mons,pets,start){
+  const open=new Set(),known=new Set();
+  const reveal=i=>{if(open.has(i))return;open.add(i);if(!num(mons,i))NB[i].forEach(reveal)};
+  reveal(start);
+  for(let moved=true;moved;){
+    moved=false;
+    const cons=[];
+    for(const i of open){
+      const u=NB[i].filter(j=>!open.has(j)&&!known.has(j));
+      const k=num(mons,i)-NB[i].filter(j=>known.has(j)).length;
+      if(u.length)cons.push([u,k]);
+    }
+    const apply=(u,k)=>{
+      if(k===0)u.forEach(j=>{if(!open.has(j)){reveal(j);moved=true}});
+      else if(k===u.length)u.forEach(j=>{if(!known.has(j)){known.add(j);moved=true}});
+    };
+    cons.forEach(c=>apply(...c));
+    if(!moved){
+      for(const[a,ka]of cons)for(const[b,kb]of cons)
+        if(a.length<b.length&&a.every(j=>b.includes(j)))apply(b.filter(j=>!a.includes(j)),kb-ka);
+    }
+  }
+  return pets.every(p=>open.has(p));
+}
+
+const isTreasure=l=>l%5===0;
+
+function treasure(){
+  for(;;){
+    const start=rnd(N),safe=new Set([start,...NB[start]]);
+    const mons=new Set(shuffle([...Array(N).keys()].filter(i=>!safe.has(i))).slice(0,8));
+    const seen=new Set();
+    (function r(i){if(seen.has(i))return;seen.add(i);if(!num(mons,i))NB[i].forEach(r)})(start);
+    const free=shuffle([...Array(N).keys()].filter(i=>!seen.has(i)&&!mons.has(i)));
+    if(free.length<20)continue;
+    const pets=free.slice(0,10),chests=new Set(free.slice(10,13));
+    if(solvable(mons,pets,start))return{start,mons,pets,chests};
+  }
+}
+
+function build(level){
+  if(isTreasure(level))return treasure();
+  const nm=level<=10?Math.min(15,10+(level/2|0)):Math.min(17,15+((level-10)/6|0));
+  const np=Math.min(6,3+((level-1)/3|0));
+  for(;;){
+    const start=rnd(N),safe=new Set([start,...NB[start]]);
+    const pool=shuffle([...Array(N).keys()].filter(i=>!safe.has(i)));
+    const mons=new Set(pool.slice(0,nm));
+    const pets=pool.slice(nm).filter(i=>num(mons,i)>0).slice(0,np);
+    const chestPool=pool.slice(nm).filter(i=>!pets.includes(i)&&num(mons,i)>0);
+    const chests=new Set(level>=3&&chestPool.length&&Math.random()<.45?[chestPool[0]]:[]);
+    if(pets.length===np&&solvable(mons,pets,start))return{start,mons,pets,chests};
+  }
+}
+
+function drawAnimalId(){
+  const roll=Math.random();
+  const pool=roll<.14?RARE_LIST:COMMON_LIST;
+  return pool[rnd(pool.length)].id;
+}
+
+const $=id=>document.getElementById(id);
+let daily=false,D={last:'',n:0,rest:'',stock:0,tries:0,day:''};
+try{Object.assign(D,JSON.parse(localStorage.getItem('chut-jour')))}catch(e){}
+const saveD=()=>{try{localStorage.setItem('chut-jour',JSON.stringify(D))}catch(e){}};
+const today=()=>{const d=new Date();return[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+const days=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
+const restFree=()=>!D.rest||days(D.rest,today())>=7;
+const serie=()=>{if(!D.last)return 0;const g=days(D.last,today());return g<=1||(g===2&&restFree())?D.n:0};
+const reserve=()=>tut===null&&!daily?D.stock:0;
+function seeded(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+function dailyInfo(){
+  const n=serie(),done=D.last===today();
+  $('daily').innerHTML=`📅 Grille du jour ${done?'✅':''} <b>🔥 ${n}</b><small>${done?'Reviens demain':'À jouer'} · animal légendaire dans ${7-n%7} jour${7-n%7>1?'s':''}</small>`;
+}
+
+function clearRunSave(){
+  try{localStorage.removeItem('chut-save')}catch(e){}
+}
+
+function saveRun(){
+  if(tut!==null||over||!puz)return;
+  try{
+    localStorage.setItem('chut-save',JSON.stringify({
+      daily,
+      dayStr:daily?today():'',
+      level,
+      score,
+      combo,
+      charge,
+      booms,
+      hp,
+      hints,
+      left,
+      markedCount,
+      boomPetFreed,
+      quest,
+      open:[...open],
+      flag:[...flag],
+      color,
+      puz:{
+        start:puz.start,
+        mons:[...puz.mons],
+        pets:[...puz.pets],
+        chests:[...(puz.chests||[])],
+        petIds:puz.petIds
+      }
+    }));
+  }catch(e){}
+}
+
+function readRunSave(){
+  try{
+    const raw=localStorage.getItem('chut-save');
+    if(!raw)return null;
+    const s=JSON.parse(raw);
+    if(!s||!s.puz||!Array.isArray(s.color)||s.color.length!==N)return null;
+    if(s.daily&&s.dayStr!==today())return null;
+    return s;
+  }catch(e){return null}
+}
+
+function dailyEnd(win,r){
+  clearRunSave();
+  let text;
+  if(D.day!==today()){D.day=today();D.tries=0}
+  if(!win){D.tries++;saveD();text='La grille du jour reste la même : réessaie !'}
+  else if(D.last===today())text="Déjà réussie aujourd'hui. Une nouvelle grille t'attend demain.";
+  else{
+    const g=D.last?days(D.last,today()):99;
+    const caught=g===2&&restFree();
+    if(caught)D.rest=today();
+    D.n=g===1||caught?D.n+1:1;
+    D.last=today();D.stock++;D.tries++;
+    text=`Série 🔥 ${D.n}. +1 Boum en réserve.`+(caught?' Ton jour de rattrapage a sauvé la série.':'');
+    if(D.n%7===0){
+      const leg=LEGEND_LIST[(D.n/7-1)%LEGEND_LIST.length];
+      zoo[leg.id]=(zoo[leg.id]||0)+1;saveZoo();
+      text+=` Animal légendaire : ${leg.name} !`;
+    }
+    saveD();
+  }
+  if(win)beep([523,659,784,1047]);
+  dailyInfo();refreshHome();
+  const share=`Chut, ça dort ! Grille du ${today().split('-').reverse().join('/')} : ${'❤️'.repeat(hp)}${'🖤'.repeat(3-hp)} · essai ${D.tries} · série 🔥${serie()}`;
+  setTimeout(()=>{
+    if(r!==round)return;
+    $('et').textContent=win?'Grille du jour réussie !':'Les monstres sont debout';
+    $('eb').textContent=win?'⭐'.repeat(hp):'👹👾';
+    $('ep').textContent=text;
+    $('go').textContent=win?'Retour aux niveaux':'Réessayer';
+    $('tomap').hidden=true;$('share').hidden=!win;$('share').textContent='Copier mon résultat';
+    $('share').onclick=()=>{
+      const fail=()=>{$('ep').textContent=share;$('ep').style.userSelect='text'};
+      try{navigator.clipboard.writeText(share).then(()=>$('share').textContent='Copié !',fail)}catch(e){fail()}
+    };
+    $('end').hidden=false;
+  },900);
+}
+
+let zoo={};
+try{zoo=JSON.parse(localStorage.getItem('chut-refuge'))||{}}catch(e){}
+let unlockedBadges=new Set();
+try{unlockedBadges=new Set(JSON.parse(localStorage.getItem('chut-succes'))||[])}catch(e){}
+
+let max=1,stars={},streak=0,gift=0,level=1,score=0,combo=1,puz,color,open,flag,cells,left,hp,hints,mode='tip',over,charge=0,booms=0,sound=true,ac,round=0;
+let quest=null,markedCount=0,boomPetFreed=false,lastClutchKey='',clutchTimer=null;
+try{const s=JSON.parse(localStorage.getItem('chut'));if(s){level=s.level||1;score=s.score||0}}catch(e){}
+max=Math.max(1,level);
+try{const p=JSON.parse(localStorage.getItem('chut-etoiles'));if(p){stars=p.stars||{};streak=p.streak||0;gift=p.gift||0}}catch(e){}
+
+const seenKey=k=>{try{return!!localStorage.getItem(k)}catch(e){return true}};
+const saveZoo=()=>{try{localStorage.setItem('chut-refuge',JSON.stringify(zoo))}catch(e){}};
+const saveBadges=()=>{try{localStorage.setItem('chut-succes',JSON.stringify([...unlockedBadges]))}catch(e){}};
+
+function refreshHome(){
+  const found=ANIMALS.filter(a=>zoo[a.id]).length;
+  $('hs-lv').textContent=max;
+  $('hs-sc').textContent=score;
+  $('hs-zoo').textContent=`${found}/${ANIMALS.length}`;
+  const saved=readRunSave();
+  if(saved){
+    $('hs-play-label').textContent='Reprendre la partie';
+    $('hs-play-sub').textContent=saved.daily?'Grille du jour en cours':`Niveau ${saved.level} · ${saved.left} ${saved.left>1?'animaux restants':'animal restant'}`;
+  }else{
+    $('hs-play-label').textContent='Jouer';
+    $('hs-play-sub').textContent=`Niveau ${max}`;
+  }
+  $('hs-snd').textContent=sound?'🔊 Son activé':'🔇 Muet';
+  dailyInfo();
+}
+
+function openTitle(){
+  clearTimeout(clutchTimer);
+  $('clutch-banner').hidden=true;
+  refreshHome();
+  $('title-screen').hidden=false;
+}
+
+function closeTitle(){
+  $('title-screen').hidden=true;
+}
+
+function showClutchBanner(icon,title,sub,danger){
+  const b=$('clutch-banner');
+  clearTimeout(clutchTimer);
+  b.hidden=true;
+  b.classList.toggle('danger',!!danger);
+  $('cb-icon').textContent=icon;
+  $('cb-title').textContent=title;
+  $('cb-sub').textContent=sub;
+  void b.offsetWidth;
+  b.hidden=false;
+  clutchTimer=setTimeout(()=>{b.hidden=true},1480);
+}
+
+function pickQuest(){
+  const pool=[
+    {type:'combo',label:'Défi : atteins un combo ×2',target:2,done:false},
+    {type:'mark',label:'Défi : marque 2 monstres 🌙',target:2,done:false},
+    {type:'boom_pet',label:'Défi : libère un animal avec un Boum 💥',target:1,done:false},
+    {type:'flawless',label:'Défi : termine la grille avec 3 cœurs ❤️❤️❤️',target:3,done:false}
+  ];
+  return pool[rnd(pool.length)];
+}
+
+function completeQuest(){
+  if(!quest||quest.done||tut!==null)return;
+  quest.done=true;
+  score+=150;
+  charge++;
+  if(charge>=5){charge=0;booms++}
+  beep([587,880,1175]);
+  fly($('quest'),'Défi réussi ! +150',0,-45,1000);
+  checkBadges();
+}
+
+function updateQuests(){
+  if(!quest||quest.done||tut!==null)return;
+  if(quest.type==='combo'&&combo>=quest.target)completeQuest();
+  else if(quest.type==='mark'&&markedCount>=quest.target)completeQuest();
+  else if(quest.type==='boom_pet'&&boomPetFreed)completeQuest();
+  else if(quest.type==='flawless'&&!left&&hp===3)completeQuest();
+}
+
+function unlockBadge(id){
+  if(tut!==null||unlockedBadges.has(id))return;
+  const def=BADGE_DEFS.find(b=>b.id===id);
+  if(!def)return;
+  unlockedBadges.add(id);
+  saveBadges();
+  if(id==='first_boom'||id==='chain_2'||id==='zoo_10')booms++;
+  else if(id==='streak_3'||id==='score_5k')hints++;
+  beep([587,784,988,1175]);
+  fly($('succes'),`🏆 ${def.title}`,0,-65,1500);
+  say(`Succès débloqué : ${def.title} (${def.reward}) !`);
+  hud();
+}
+
+function checkBadges(){
+  const uniquePets=ANIMALS.filter(a=>zoo[a.id]).length;
+  if(uniquePets>=10)unlockBadge('zoo_10');
+  if(streak>=3)unlockBadge('streak_3');
+  if(score>=5000)unlockBadge('score_5k');
+}
+
+function beep(f,type='triangle'){
+  if(!sound)return;
+  try{
+    ac=ac||new AudioContext();
+    f.forEach((hz,k)=>{
+      const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+k*.07;
+      o.type=type;o.frequency.value=hz;
+      g.gain.setValueAtTime(.1,t);
+      g.gain.exponentialRampToValueAtTime(.001,t+.18);
+      o.connect(g).connect(ac.destination);
+      o.start(t);o.stop(t+.2);
+    });
+  }catch(e){}
+}
+
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+function fly(el,txt,dx,dy,ms,bg){
+  if(calm()||!el||!el.animate)return;
+  const b=el.getBoundingClientRect(),p=document.createElement('div');
+  p.className='fx'+(bg?' bit':'');
+  p.textContent=txt;
+  if(bg)p.style.background=bg;
+  p.style.left=b.left+b.width/2+'px';
+  p.style.top=b.top+b.height/2+'px';
+  document.body.append(p);
+  p.animate([
+    {transform:'translate(-50%,-50%) scale(.5)',opacity:1},
+    {transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(1.2) rotate(${dx*3}deg)`,opacity:0}
+  ],{duration:ms,easing:'cubic-bezier(.2,.7,.4,1)'}).onfinish=()=>p.remove();
+}
+
+const show=(i,t)=>cells[i].innerHTML=t===''?'':`<span>${t}</span>`;
+const say=t=>$('msg').textContent=t;
+
+function hud(){
+  $('lv').textContent=tut!==null?'Tuto':daily?'Jour':level;
+  $('sc').textContent=score;
+  $('an').textContent=(puz.pets.length-left)+'/'+puz.pets.length;
+  $('mo').textContent=puz.mons.size-flag.size;
+  $('hp').textContent='❤️'.repeat(hp)||'0';
+  $('cmb').textContent='×'+combo;
+
+  const isLastPet=!over&&left===1;
+  const isLastLife=!over&&hp===1;
+  const bar=$('tension-bar');
+  bar.classList.toggle('clutch',isLastPet||isLastLife);
+  if(isLastPet&&isLastLife)$('goal').textContent='⚡ DERNIER ANIMAL & DERNIÈRE VIE !';
+  else if(isLastPet)$('goal').textContent='⚡ DERNIER ANIMAL EN VUE !';
+  else if(isLastLife)$('goal').textContent='⚠️ DERNIÈRE VIE !';
+  else $('goal').textContent=daily?'Grille unique':isTreasure(level)?'🎁 2 Boum + 3 coffres':'3 ⭐ : 3 ❤️';
+
+  const clutchKey=(isLastPet?'1':'0')+(isLastLife?'1':'0');
+  if(!over&&clutchKey!=='00'&&clutchKey!==lastClutchKey){
+    lastClutchKey=clutchKey;
+    beep([440,554,659],'sine');
+    if(isLastPet&&isLastLife){
+      showClutchBanner('🔥','Dernier animal & dernière vie !','Aucun droit à l\'erreur…',true);
+    }else if(isLastPet){
+      showClutchBanner('⚡','Dernier animal !','Plus qu\'un à libérer',false);
+    }else if(isLastLife){
+      showClutchBanner('⚠️','Dernière vie !','Chut… avance prudemment',true);
+    }
+  }else if(clutchKey==='00')lastClutchKey='';
+
+  const qBox=$('quest');
+  if(quest&&tut===null){
+    qBox.hidden=false;
+    qBox.classList.toggle('done',quest.done);
+    $('q-text').textContent=quest.done?`✅ ${quest.label.replace('Défi : ','')}`:quest.label;
+    $('q-reward').textContent=quest.done?'Récompense obtenue':'+150 · +1 ⚡';
+  }else{
+    qBox.hidden=true;
+  }
+
+  $('bm').textContent=mode==='boom'?'touche une case (ou ici pour annuler)':`× ${booms+reserve()}${reserve()?` (dont ${reserve()} en réserve)`:''}`;
+  document.querySelector('[data-m=boom]').hidden=!(booms+reserve());
+  $('gauge').textContent='Prochain Boum '+'●'.repeat(charge)+'○'.repeat(5-charge);
+  $('hint').textContent=`🔦 Veilleuse (${hints})`;
+  $('hint').disabled=!hints||tut!==null;
+}
+
+function uncover(i,delay){
+  if(open.has(i))return 0;
+  open.add(i);flag.delete(i);
+  const c=color[i],el=cells[i],k=num(puz.mons,i),pet=puz.pets.indexOf(i),chest=puz.chests?.has(i),r=round;
+  setTimeout(()=>{
+    if(r!==round)return;
+    el.className='t open';
+    for(let p=0;p<4;p++)fly(el,'',(p%2?1:-1)*(15+rnd(25)),(p<2?-1:1)*(10+rnd(30)),500,COL[c]);
+    if(pet>=0){
+      const a=byId(puz.petIds[pet])||COMMON_LIST[0];
+      show(i,a.art+(k?`<sup>${k}</sup>`:''));
+      fly(el,'💖',0,-70,900);
+      beep([660,880,1100]);
+    }else if(chest){
+      show(i,'🎁'+(k?`<sup>${k}</sup>`:''));
+    }else{
+      show(i,k||'');
+    }
+    el.setAttribute('aria-label',`Ouvert, ${pet>=0?'animal libéré':chest?'coffre bonus':k+' monstres autour'}`);
+  },delay);
+
+  if(pet>=0){
+    left--;score+=250*combo;
+    if(tut===null){
+      const a=byId(puz.petIds[pet]);
+      if(a){
+        if(!zoo[a.id])setTimeout(()=>{if(r===round)say(`${a.tier==='rare'?'Animal rare':'Nouveau'} au refuge : ${a.name}`)},delay+100);
+        zoo[a.id]=(zoo[a.id]||0)+1;saveZoo();checkBadges();
+      }
+    }
+  }
+  if(chest){
+    score+=500*combo;
+    const roll=Math.random();
+    if(roll<.34){
+      const a=RARE_LIST[rnd(RARE_LIST.length)];
+      zoo[a.id]=(zoo[a.id]||0)+1;saveZoo();checkBadges();
+      setTimeout(()=>{if(r!==round)return;fly(el,`Coffre : ${a.name}`,0,-70,1400);beep([523,784,1047,1318]);say(`Animal rare dans le coffre : ${a.name} !`);hud()},delay+150);
+    }else if(roll<.72){
+      if(daily)booms++;else{D.stock++;saveD()}
+      setTimeout(()=>{if(r!==round)return;fly(el,'Coffre : +1 💥',0,-70,1400);beep([523,784,1047,1318]);say('Un Boum ajouté à ta réserve !');hud()},delay+150);
+    }else{
+      hints++;
+      setTimeout(()=>{if(r!==round)return;fly(el,'Coffre : +1 🔦',0,-70,1400);beep([523,784,1047,1318]);say('Une Veilleuse ajoutée !');hud()},delay+150);
+    }
+  }
+
+  let n=1;
+  if(!k)NB[i].forEach(j=>n+=uncover(j,delay+45));
+  return n;
+}
+
+function wake(i){
+  const el=cells[i];
+  hp--;combo=1;flag.add(i);
+  el.className='t awake';
+  show(i,MON[i%MON.length]);
+  el.setAttribute('aria-label','Monstre réveillé');
+  beep([200,150,95],'sawtooth');
+  fly(el,'GRRR !',0,-55,900);
+  try{navigator.vibrate&&navigator.vibrate(180)}catch(e){}
+}
+
+const covered=i=>!open.has(i)&&!flag.has(i);
+const dist=(a,b)=>Math.max(Math.abs((a/W|0)-(b/W|0)),Math.abs(a%W-b%W));
+const around=(i,n)=>shuffle([...Array(N).keys()].filter(x=>x!==i&&covered(x))).sort((a,b)=>dist(a,i)-dist(b,i)).slice(0,n);
+
+function shake(p){
+  if(calm()||!$('board').animate)return;
+  $('board').animate([0,1,-1,1,-1,0].map(k=>({transform:`translate(${k*p}px,${k*p/2}px) rotate(${k*p/8}deg)`})),{duration:380});
+}
+
+function blast(list,delay){
+  list.forEach((x,k)=>{
+    const d=delay+k*70,r=round;
+    setTimeout(()=>{
+      if(r!==round)return;
+      ['💥','✨','⭐'].forEach((e,a)=>fly(cells[x],e,Math.cos(a*2.1+x)*55,Math.sin(a*2.1+x)*55,600));
+    },d);
+    if(puz.mons.has(x)){
+      flag.add(x);
+      cells[x].setAttribute('aria-label','Monstre endormi, marqué');
+      setTimeout(()=>{
+        if(r!==round)return;
+        show(x,'🌙');cells[x].classList.add('marked');
+        fly(cells[x],'💤',0,-50,1000);
+      },d);
+    }else{
+      if(puz.pets.includes(x))boomPetFreed=true;
+      uncover(x,d);
+    }
+  });
+}
+
+function boom(i){
+  unlockBadge('first_boom');
+  const list=tut===null?[i,...around(i,4)]:TBOOM;
+  let chain=1,total=0,delay=0;
+  const triggeredPets=new Set();
+
+  const hit=(l,d)=>{
+    total+=l.length;
+    blast(l,d);
+    const r=round;
+    setTimeout(()=>{
+      if(r!==round)return;
+      shake(5+chain*4);
+      beep([196,262,392,523].map(f=>f*(1+(d/900))),'square');
+    },d);
+  };
+
+  hit(list,0);
+
+  if(tut===null){
+    let expanded=true;
+    while(expanded){
+      expanded=false;
+      for(const p of puz.pets){
+        if(!triggeredPets.has(p)&&!flag.has(p)){
+          const hitsPet=(chain===1?list:around(p,3)).includes(p)||open.has(p);
+          if(hitsPet){
+            triggeredPets.add(p);
+            const more=around(p,3);
+            if(more.length){
+              chain++;delay+=520;expanded=true;
+              hit(more,delay);
+              const r=round,c=chain;
+              setTimeout(()=>{if(r===round)fly(cells[p],`CHAÎNE ×${c} !`,0,-70,1100)},delay);
+            }
+          }
+        }
+      }
+    }
+  }
+
+  if(chain>=2)unlockBadge('chain_2');
+  const pts=total*100*chain*combo;
+  score+=pts;
+  checkBadges();
+  fly(cells[i],`${chain>1?'MÉGA BOUM':'BOUM'} +${pts}`,0,-60,1100);
+  say(chain>1?`Réaction en chaîne ×${chain} !`:'Boum ! Les monstres dessous dorment toujours.');
+}
+
+function toggle(i){
+  if(!allowed(i)||over||open.has(i)||cells[i].classList.contains('awake'))return;
+  if(flag.has(i))flag.delete(i);
+  else{flag.add(i);markedCount++}
+  show(i,flag.has(i)?'🌙':'');
+  cells[i].classList.toggle('marked',flag.has(i));
+  fly(cells[i],flag.has(i)?'Marqué !':'Démarqué',0,-55,900);
+  if(tut===null)say(flag.has(i)?'Monstre marqué : ce bloc est protégé.':'Marque retirée.');
+  cells[i].setAttribute('aria-label',flag.has(i)?'Bloc marqué':'Bloc');
+  beep([320]);
+  try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}
+  updateQuests();hud();saveRun();advance();
+}
+
+function play(i){
+  if(!allowed(i)||over||open.has(i))return;
+  if(tut!==null&&STEPS[tut].hold){nudge();return}
+  if(flag.has(i))return;
+  if(mode==='boom'){
+    if(!booms&&!reserve())return;
+    if(booms)booms--;else{D.stock--;saveD()}
+    setMode('tip');boom(i);
+  }else if(puz.mons.has(i)){
+    charge=0;wake(i);say("Oh non, tu l'as réveillé !");
+  }else{
+    const n=uncover(i,0);
+    combo=Math.min(5,combo+(n>=2?1:0));
+    const gain=n*10*(charge+1)*combo;
+    score+=gain;
+    checkBadges();
+    const up=1+charge*.12+(combo-1)*.08;
+    beep([330*up,440*up,...(n>3?[554*up,659*up]:[])]);
+    if(n>3)shake(4);
+    fly(cells[i],`+${gain}${combo>1?` (×${combo})`:''}`,0,-45,700);
+    if(++charge===5){
+      charge=0;booms++;
+      say('Bravo, tu as gagné un Boum !');
+      fly(cells[i],'+1 💥',0,-60,1200);
+      beep([523,784,1047]);
+    }else{
+      say('Chut… continue.');
+    }
+  }
+  const stay=tut!==null&&STEPS[tut].stay;
+  updateQuests();check();hud();saveRun();if(!stay)advance();
+}
+
+function check(){
+  if(over||(left&&hp))return;
+  updateQuests();
+  over=true;
+  if(tut===null)clearRunSave();
+  const win=hp>0&&!left,r=round;
+  if(tut!==null){
+    beep([523,659,784,1047]);endTut();coach();
+    setTimeout(()=>{
+      if(r!==round)return;
+      $('tomap').hidden=false;$('share').hidden=true;
+      $('et').textContent='Tu as tout compris !';
+      $('eb').textContent='🎓🎉';
+      $('ep').textContent='Place aux vraies grilles. Suis les chiffres et ne réveille personne.';
+      $('go').textContent=`Jouer le niveau ${level}`;
+      $('end').hidden=false;
+    },1500);
+    return;
+  }
+  if(daily){dailyEnd(win,r);return}
+
+  let extra='';gift=0;
+  streak=win&&hp===3?streak+1:0;
+  if(win){
+    stars[level]=Math.max(stars[level]||0,hp);
+    score+=hp*300*combo;
+    level++;max=Math.max(max,level);
+    if(streak&&streak%3===0){gift=1;extra='🎁 3 sans-faute : un Boum offert !'}
+    else if(streak)extra=`Série sans faute : ${streak%3}/3`;
+    checkBadges();
+    try{localStorage.setItem('chut',JSON.stringify({level:max,score}))}catch(e){}
+  }
+  try{localStorage.setItem('chut-etoiles',JSON.stringify({stars,streak,gift}))}catch(e){}
+  refreshHome();
+  if(win)beep([523,659,784,1047]);
+
+  setTimeout(()=>{
+    if(r!==round)return;
+    if(win)puz.pets.forEach((p,k)=>setTimeout(()=>{
+      ['🎉','⭐','🎈','✨','🍭','💖'].forEach((e,a)=>fly(cells[p],e,Math.cos(a)*100,Math.sin(a)*100,900));
+    },k*140));
+    setTimeout(()=>{
+      if(r!==round)return;
+      $('et').textContent=win?'Tout le monde est libre !':'Les monstres sont debout';
+      $('eb').textContent=win?'⭐'.repeat(hp):'👹👾';
+      $('tomap').hidden=false;$('share').hidden=true;
+      $('ep').textContent=win?`Score : ${score}. ${extra}`:'Une nouvelle nuit commence.';
+      $('go').textContent=win?'Niveau suivant':'Rejouer';
+      $('end').hidden=false;
+    },win?900:500);
+  },400);
+}
+
+const at=(r,c)=>r*W+c,list=a=>a.map(p=>at(...p));
+const TMONS=list([[4,1],[4,5],[7,3]]),TPETS=list([[5,1],[6,6],[7,1]]);
+const TBOOM=list([[5,6],[4,5],[5,5],[6,6],[6,5]]),LEFT=list([[5,0],[6,0],[6,1],[7,0],[7,1],[7,2]]);
+const STEPS=[
+ {text:'3 monstres dorment sous les blocs et 3 animaux sont coincés. Un <b>chiffre</b> dit combien de monstres touchent sa case, même en diagonale.',next:true},
+ {text:"Le <b>1</b> entouré ne touche qu'un bloc : un monstre dort dessous. <b>Maintiens ton doigt</b> dessus pour le marquer 🌙.",cells:[at(4,1)],look:[[3,2]],hold:true},
+ {text:'Ce <b>1</b> a trouvé son monstre : son autre voisin est sûr. <b>Touche-le</b>.',cells:[at(4,0)],look:[[3,0]]},
+ {text:'Même logique ici : ce <b>1</b> a déjà son monstre. Retire cet autre bloc.',cells:[at(5,1)],look:[[4,2]]},
+ {text:'Premier animal libéré, et tu as gagné un <b>Boum</b> ! Il fait sauter la case touchée et 4 voisines, sans aucun risque. Appuie sur <b>💥 Utiliser un Boum</b>.',mode:'boom'},
+ {text:'Touche ce bloc et regarde !',cells:[TBOOM[0]]},
+ {text:"Le monstre caché là est resté endormi 🌙. Le <b>1</b> entouré ne touche plus qu'un bloc : trouve-le et <b>maintiens ton doigt</b> dessus.",cells:[at(7,3)],look:[[6,4]],free:true,hold:true},
+ {text:'Les 3 monstres sont trouvés, tout le reste est sûr. Touche les blocs pour libérer le dernier animal.',cells:LEFT,free:true,stay:true}
+];
+let tut=null,kept=0;
+const allowed=i=>tut===null||!!STEPS[tut].cells?.includes(i);
+
+function coach(){
+  document.querySelectorAll('.go,.look').forEach(e=>e.classList.remove('go','look'));
+  const on=tut!==null&&tut<STEPS.length;
+  $('msg').classList.toggle('coach',on);$('coachbar').hidden=!on;
+  document.body.classList.toggle('guided',on);
+  document.body.classList.toggle('free',on&&!!STEPS[tut].free);
+  $('replay').hidden=on;
+  if(!on)return;
+  const s=STEPS[tut];
+  $('msg').innerHTML=`<span>${s.text}</span>`;
+  $('next').hidden=!s.next;
+  if(s.mode)document.querySelector(`[data-m=${s.mode}]`).classList.add('go');
+  if(!s.free)(s.cells||[]).forEach((i,k)=>cells[i].classList.add('go',...(k?['many']:[])));
+  (s.look||[]).forEach(p=>cells[at(...p)].classList.add('look'));
+}
+const advance=()=>{if(tut!==null){tut++;coach()}};
+function nudge(){
+  if($('msg').animate)$('msg').animate([0,-10,10,-10,10,0].map(x=>({transform:`translateX(${x}px)`})),{duration:400});
+  $('msg').scrollIntoView({block:'nearest'});beep([200]);
+}
+
+const R='#ff7a9c',U='#59c9ff',Y='#ffcb47';
+const SLIDES=[
+ ['Trouve le monstre',['1','1','1','1',['👹',R],'1','1','1','1'],'Un <b>chiffre</b> compte les monstres qui touchent sa case. Ces huit <b>1</b> désignent le bloc du milieu : un monstre dort dessous !'],
+ ['Marque, puis retire',['','','',['🌙',R],'1',['☝️',U],'','',''],"Un <b>1</b> ne touche qu'un monstre. Quand tu sais où il est, <b>maintiens ton doigt</b> dessus pour le marquer 🌙. <b>Touche</b> l'autre bloc, il est sûr."],
+ ['Libère les animaux',['🐱',['',Y],'',['',R],'🐶',['',U],'',['',Y],'🐰'],'Des animaux sont coincés sous les blocs. <b>Libère-les tous</b> pour gagner. Réveiller un monstre coûte une de tes 3 vies.'],
+ ['Gagne des Boum',[['',U],['💥',Y],['',R],['💥',Y],['💥',Y],['💥',Y],['',U],['💥',Y],['',R]],"Retire 5 blocs d'affilée sans erreur : tu gagnes un <b>💥 Boum</b>, qui fait sauter 5 cases sans aucun risque."]
+];
+const NEWS=[
+ {from:2,key:'chut-jour',card:['La grille du jour 📅',['🔥','🔥','🔥','🔥','🔥','🔥',['',U],['🦚',Y],['',R]],'Une grille par jour. Réussis-la pour faire monter ta série <b>🔥</b> et gagner un Boum. <b>7 jours</b> : un animal légendaire. Un jour manqué par semaine est rattrapé.']},
+ {from:5,key:'chut-tresor',card:['Le niveau trésor 🎁',[['',U],'🐶',['',Y],'🎁',['💥',R],'🐱',['',Y],'🐰',['',U]],'Tous les 5 niveaux : <b>beaucoup d\'animaux</b>, peu de monstres, <b>2 Boum offerts</b> et trois coffres cachés.']}
+];
+
+let slide=0,deck,keys=[];
+function announce(){
+  if(!seenKey('chut-regles'))return;
+  const n=NEWS.filter(x=>level>=x.from&&!seenKey(x.key));
+  if(n.length)openSlides(n.map(x=>x.card),n.map(x=>x.key));
+}
+function drawSlide(){
+  const[t,a,x]=deck[slide];
+  $('htitle').textContent=t;$('htext').innerHTML=x;
+  $('art').innerHTML=a.map(c=>Array.isArray(c)?`<i class="b ${c[2]||''}" style="--c:${c[1]}">${c[0]==='🌙'?'<span class="mk">🌙</span>':c[0]}</i>`:`<i>${c}</i>`).join('');
+  $('dots').textContent=deck.length>1?deck.map((_,k)=>k===slide?'●':'○').join(''):'';
+  const last=slide===deck.length-1;
+  $('hnext').textContent=last?'Jouer':'Suivant';
+  $('hskip').hidden=last;$('hplay').hidden=!last||deck!==SLIDES;
+}
+function openSlides(d=SLIDES,k=['chut-regles']){deck=d;keys=k;slide=0;drawSlide();$('how').hidden=false}
+function closeSlides(){$('how').hidden=true;try{keys.forEach(k=>localStorage.setItem(k,'1'))}catch(e){}}
+
+function openMap(){
+  const end=Math.max(15,Math.ceil((max+1)/5)*5),g=$('nodes');g.innerHTML='';
+  $('mnext').textContent=`Prochain trésor : niveau ${Math.ceil(max/5)*5} · Série sans faute : ${streak%3}/3`;
+  for(let k=1;k<=end;k++){
+    const b=document.createElement('button'),chest=isTreasure(k);
+    b.disabled=k>max;if(chest)b.classList.add('gold');if(k===level)b.classList.add('here');
+    b.innerHTML=`${chest?'🎁':''}${k}<small>${stars[k]?'⭐'.repeat(stars[k]):k<max?'✓':k>max?'🔒':'▶'}</small>`;
+    b.onclick=()=>{if(tut!==null)endTut();daily=false;level=k;$('map').hidden=true;closeTitle();start({fresh:true})};
+    g.append(b);
+  }
+  $('map').hidden=false;g.querySelector('.here')?.scrollIntoView({block:'nearest'});
+}
+
+function openPetModal(a){
+  $('pm-title').textContent=a.name;
+  $('pm-art').innerHTML=a.art;
+  $('pm-meta').innerHTML=`<div><b>Statut / Rareté :</b> ${a.category}</div><div><b>Découvert :</b> ${zoo[a.id]||0} fois</div>`;
+  $('pm-fact').textContent=a.fact;
+  $('pm-wiki').href=a.wiki;
+  $('pet-modal').hidden=false;
+}
+
+function openBadges(){
+  $('bc').textContent=`${unlockedBadges.size}/${BADGE_DEFS.length} succès débloqués`;
+  $('b-list').innerHTML=BADGE_DEFS.map(b=>{
+    const ok=unlockedBadges.has(b.id);
+    return `<div class="badge-item ${ok?'done':''}"><div><strong>${ok?'🏆':'🔒'} ${b.title}</strong><span>${b.desc}</span></div><div class="badge-tag">${ok?'Débloqué':b.reward}</div></div>`;
+  }).join('');
+  $('badges').hidden=false;
+}
+
+function setMode(m){mode=m;document.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===m))}
+function endTut(){tut=null;score=kept;try{localStorage.setItem('chut-tuto','1')}catch(e){}}
+function startTut(){clearRunSave();daily=false;if(tut===null)kept=score;tut=0;closeTitle();start({fresh:true})}
+
+function mountBoard(){
+  $('board').innerHTML='';
+  cells=color.map((c,i)=>{
+    const el=document.createElement('button');
+    el.className='t';el.style.setProperty('--c',COL[c]);
+    el.style.animationDelay=(i/W|0)*50+(i%W)*20+'ms';
+    el.setAttribute('aria-label','Bloc');
+    let timer,long=false,startX=0,startY=0;
+    const stop=()=>{clearTimeout(timer);el.classList.remove('press')};
+
+    el.onpointerdown=e=>{
+      long=false;startX=e.clientX;startY=e.clientY;stop();
+      if(tut!==null&&!STEPS[tut].hold)return;
+      if(!open.has(i))el.classList.add('press');
+      timer=setTimeout(()=>{long=true;el.classList.remove('press');toggle(i)},350);
+    };
+    el.onpointermove=e=>{
+      if(timer&&(Math.hypot(e.clientX-startX,e.clientY-startY)>10))stop();
+    };
+    el.onpointerup=el.onpointerleave=el.onpointercancel=stop;
+    el.oncontextmenu=e=>{
+      e.preventDefault();stop();
+      if(tut!==null&&!STEPS[tut].hold)return;
+      if(!long){long=true;toggle(i)}
+    };
+    el.onclick=()=>{
+      if(long){long=false;return}
+      if(tut!==null&&!allowed(i)&&!STEPS[tut].free){nudge();return}
+      if(tut!==null&&STEPS[tut].free&&!allowed(i)&&!open.has(i)){STEPS[tut].cells.forEach(j=>cells[j].classList.add('go'));return}
+      play(i);
+    };
+    $('board').append(el);
+    return el;
+  });
+}
+
+function restoreSaved(s){
+  round++;
+  clearTimeout(clutchTimer);
+  $('clutch-banner').hidden=true;
+  $('end').hidden=true;
+  daily=!!s.daily;
+  level=s.level||1;
+  score=s.score||0;
+  combo=s.combo||1;
+  charge=s.charge||0;
+  booms=s.booms||0;
+  hp=s.hp||3;
+  hints=s.hints??2;
+  left=s.left??s.puz.pets.length;
+  markedCount=s.markedCount||0;
+  boomPetFreed=!!s.boomPetFreed;
+  quest=s.quest||null;
+  color=s.color;
+  const rawIds=s.puz.petIds||(s.puz.pets||[]).map(()=>COMMON_LIST[0].id);
+  puz={
+    start:s.puz.start,
+    mons:new Set(s.puz.mons||[]),
+    pets:s.puz.pets||[],
+    chests:new Set(s.puz.chests||[]),
+    petIds:rawIds
+  };
+  open=new Set(s.open||[]);
+  flag=new Set(s.flag||[]);
+  over=false;
+  setMode('tip');
+  mountBoard();
+
+  open.forEach(i=>{
+    const el=cells[i],k=num(puz.mons,i),pet=puz.pets.indexOf(i),chest=puz.chests?.has(i);
+    el.className='t open';
+    if(pet>=0){
+      const a=byId(puz.petIds[pet])||COMMON_LIST[0];
+      show(i,a.art+(k?`<sup>${k}</sup>`:''));
+    }else if(chest)show(i,'🎁'+(k?`<sup>${k}</sup>`:''));
+    else show(i,k||'');
+  });
+  flag.forEach(i=>{
+    const el=cells[i];
+    el.classList.add('marked');
+    show(i,'🌙');
+  });
+
+  say('Partie reprise là où tu t\'étais arrêté.');
+  dailyInfo();coach();hud();
+}
+
+function start(opts={}){
+  if(!opts.fresh&&tut===null){
+    const saved=readRunSave();
+    if(saved){restoreSaved(saved);return}
+  }
+  if(tut===null)clearRunSave();
+  round++;
+  clearTimeout(clutchTimer);
+  $('clutch-banner').hidden=true;
+  const real=Math.random;
+  if(daily)Math.random=seeded(+today().replace(/-/g,''));
+  puz=tut===null?(daily?build(11):build(level)):{start:0,mons:new Set(TMONS),pets:TPETS,chests:new Set()};
+  color=[...Array(N)].map(()=>rnd(4));
+  puz.petIds=tut===null?puz.pets.map(()=>drawAnimalId()):['dog_common','cat_common','rabbit_common'];
+  if(tut!==null){color.fill(3);TMONS.forEach(i=>color[i]=0);TBOOM.forEach(i=>color[i]=1);LEFT.forEach(i=>color[i]=2);setMode('tip')}
+  open=new Set();flag=new Set();
+  charge=tut===null?0:3;
+  combo=1;
+  markedCount=0;
+  boomPetFreed=false;
+  lastClutchKey='';
+  quest=tut===null?pickQuest():null;
+  booms=tut===null&&!daily?gift+(isTreasure(level)?2:0):0;
+  hp=3;hints=2;left=puz.pets.length;over=false;
+  $('end').hidden=true;
+  mountBoard();
+
+  uncover(puz.start,420);
+  if(tut===null){
+    announce();
+    say(daily?'📅 La grille du jour : la même pour tout le monde.':isTreasure(level)?'🎁 Niveau trésor ! 2 Boum offerts, trois coffres cachés.':`${puz.pets.length} animaux sont coincés. Suis les chiffres !`);
+  }
+  Math.random=real;
+  dailyInfo();coach();hud();saveRun();
+}
+
+document.querySelector('[data-m=boom]').onclick=()=>{
+  if(tut!==null&&STEPS[tut].mode!=='boom'){nudge();return}
+  setMode(mode==='boom'?'tip':'boom');hud();advance();
+};
+$('next').onclick=advance;
+$('skip').onclick=()=>{endTut();start({fresh:true})};
+$('replay').onclick=()=>{if(tut!==null){endTut();start({fresh:true})}openSlides()};
+$('carte').onclick=openMap;
+$('succes').onclick=openBadges;
+$('bback').onclick=()=>$('badges').hidden=true;
+$('mback').onclick=()=>$('map').hidden=true;
+$('pm-close').onclick=()=>$('pet-modal').hidden=true;
+$('tomap').onclick=()=>{start({fresh:true});openMap()};
+$('hnext').onclick=()=>{if(slide<deck.length-1){slide++;drawSlide()}else closeSlides()};
+$('hskip').onclick=closeSlides;
+$('hplay').onclick=()=>{closeSlides();startTut()};
+
+$('to-home').onclick=openTitle;
+$('hs-play').onclick=()=>{
+  closeTitle();
+  const saved=readRunSave();
+  if(saved){restoreSaved(saved)}
+  else{daily=false;level=max;start({fresh:true})}
+};
+$('hs-refuge').onclick=()=>$('refuge').click();
+$('hs-carte').onclick=openMap;
+$('hs-succes').onclick=openBadges;
+$('hs-rules').onclick=()=>openSlides();
+$('hs-tut').onclick=startTut;
+$('hs-snd').onclick=()=>{sound=!sound;refreshHome();$('snd').textContent=sound?'🔊 Son':'🔇 Muet'};
+
+$('refuge').onclick=()=>{
+  const found=ANIMALS.filter(a=>zoo[a.id]).length;
+  $('zc').textContent=`${found}/${ANIMALS.length} animaux découverts · Touche un animal pour ouvrir sa fiche`;
+  const renderSection=(title,list)=>{
+    if(!list.length)return '';
+    const cards=list.map(a=>{
+      const count=zoo[a.id]||0;
+      const badge=count?`× ${count}`:a.tier==='legend'?'série 🔥':a.tier==='rare'?'rare':'commun';
+      return `<button type="button" class="pet-card" ${count?'':'disabled'} data-id="${a.id}">
+        <span class="pic">${count?a.art:svgAnimal('cat','#06283d22','#06283d14')}</span>
+        <span class="name">${count?a.name:'À découvrir'}</span>
+        <small>${badge}</small>
+      </button>`;
+    }).join('');
+    return `<div class="refuge-sec-title">${title}</div><div class="zoo-grid">${cards}</div>`;
+  };
+  $('zoo').innerHTML=
+    renderSection('Animaux communs (10)',COMMON_LIST)+
+    renderSection('Animaux rares (10)',RARE_LIST)+
+    renderSection('Légendaires · série 🔥 (10)',LEGEND_LIST);
+
+  $('zoo').querySelectorAll('.pet-card:not(:disabled)').forEach(btn=>{
+    btn.onclick=()=>{
+      btn.classList.remove('bounce');
+      void btn.offsetWidth;
+      btn.classList.add('bounce');
+      beep([587,784,1047]);
+      fly(btn,'🎵',0,-40,700);
+      const a=byId(btn.dataset.id);
+      if(a)openPetModal(a);
+    };
+  });
+  $('home').hidden=false;
+};
+$('back').onclick=()=>$('home').hidden=true;
+
+$('hint').onclick=()=>{
+  if(over||!hints)return;
+  const p=puz.pets.find(x=>!open.has(x));
+  if(p===undefined)return;
+  hints--;combo=1;uncover(p,0);
+  say('La veilleuse a trouvé un animal.');
+  check();hud();saveRun();
+};
+$('snd').onclick=()=>{sound=!sound;$('snd').textContent=sound?'🔊 Son':'🔇 Muet';refreshHome()};
+$('go').onclick=()=>{if(daily&&D.last===today())daily=false;start({fresh:true})};
+$('daily').onclick=()=>{if(tut!==null)endTut();daily=true;closeTitle();start({fresh:true})};
+
+$('home-emblems').innerHTML=[
+  svgAnimal('cat','#ffcb47','#ffe8a3'),
+  svgAnimal('elephant','#a8dadc','#e0fbfc'),
+  svgAnimal('monkey','#b5838d','#ffcdb2')
+].map(s=>`<div class="em-box">${s}</div>`).join('');
+
+let seen=false;try{seen=!!localStorage.getItem('chut-regles')}catch(e){}
+start();
+refreshHome();
+if(!seen){closeTitle();openSlides()}
+</script>
+</body>
+</html>
