@@ -210,11 +210,14 @@ details p{margin:8px 0 0}
 }
 .home-tile:hover{background:#ffffff1e}
 .home-foot{
-  margin-top:14px;display:flex;justify-content:center;gap:14px
+  margin-top:14px;display:flex;flex-wrap:wrap;justify-content:center;gap:14px
 }
 .home-foot button{
   background:none;border:0;color:#fff4d6b3;
   text-decoration:underline;font:700 12px Nunito,system-ui,sans-serif;cursor:pointer
+}
+.home-foot button.reset-armed{
+  color:var(--coral);font-weight:800
 }
 
 #end,#home,#map,#badges,#pet-modal{
@@ -301,6 +304,15 @@ details p{margin:8px 0 0}
 sup{font:800 .5em "Baloo 2",system-ui,sans-serif;color:var(--sun);position:absolute;right:-6px;top:-4px;background:var(--night);padding:1px 4px;border-radius:6px}
 
 /* Refuge & fiche détaillée */
+.refuge-wink{
+  margin:4px 0 10px;
+  padding:8px 12px;
+  border-radius:14px;
+  background:#06283d14;
+  font-size:12px;
+  font-weight:800;
+  line-height:1.35
+}
 .refuge-sec-title{
   margin:12px 0 6px;text-align:left;
   font:800 12px Nunito,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.5px;opacity:.75
@@ -405,6 +417,7 @@ body.guided #msg.coach{font-size:17px;line-height:1.35;border:4px solid var(--su
     <div class="home-foot">
       <button type="button" id="hs-snd">🔊 Son activé</button>
       <button type="button" id="hs-tut">Partie guidée</button>
+      <button type="button" id="hs-reset">Réinitialiser la sauvegarde</button>
     </div>
   </div>
 </div>
@@ -466,6 +479,7 @@ body.guided #msg.coach{font-size:17px;line-height:1.35;border:4px solid var(--su
   <div>
     <h2>Mon refuge</h2>
     <p id="zc"></p>
+    <p class="refuge-wink" id="zw"></p>
     <div id="zoo"></div>
     <button class="btn" id="back">Retour au jeu</button>
   </div>
@@ -990,7 +1004,7 @@ let unlockedBadges=new Set();
 try{unlockedBadges=new Set(JSON.parse(localStorage.getItem('chut-succes'))||[])}catch(e){}
 
 let max=1,stars={},streak=0,gift=0,level=1,score=0,combo=1,puz,color,open,flag,cells,left,hp,hints,mode='tip',over,charge=0,booms=0,sound=true,ac,round=0;
-let quest=null,markedCount=0,boomPetFreed=false,lastClutchKey='',clutchTimer=null;
+let quest=null,markedCount=0,boomPetFreed=false,lastClutchKey='',clutchTimer=null,resetArmed=false,resetTimer=null;
 try{const s=JSON.parse(localStorage.getItem('chut'));if(s){level=s.level||1;score=s.score||0}}catch(e){}
 max=Math.max(1,level);
 try{const p=JSON.parse(localStorage.getItem('chut-etoiles'));if(p){stars=p.stars||{};streak=p.streak||0;gift=p.gift||0}}catch(e){}
@@ -998,6 +1012,44 @@ try{const p=JSON.parse(localStorage.getItem('chut-etoiles'));if(p){stars=p.stars
 const seenKey=k=>{try{return!!localStorage.getItem(k)}catch(e){return true}};
 const saveZoo=()=>{try{localStorage.setItem('chut-refuge',JSON.stringify(zoo))}catch(e){}};
 const saveBadges=()=>{try{localStorage.setItem('chut-succes',JSON.stringify([...unlockedBadges]))}catch(e){}};
+
+function disarmReset(){
+  resetArmed=false;
+  clearTimeout(resetTimer);
+  const btn=$('hs-reset');
+  if(btn){
+    btn.textContent='Réinitialiser la sauvegarde';
+    btn.classList.remove('reset-armed');
+  }
+}
+
+function wipeSaveData(){
+  ['chut','chut-save','chut-refuge','chut-succes','chut-etoiles','chut-jour','chut-tuto','chut-regles','chut-tresor']
+    .forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+  zoo={};
+  unlockedBadges=new Set();
+  max=1;
+  level=1;
+  score=0;
+  stars={};
+  streak=0;
+  gift=0;
+  D={last:'',n:0,rest:'',stock:0,tries:0,day:''};
+  daily=false;
+  tut=null;
+  kept=0;
+  disarmReset();
+  refreshHome();
+  start({fresh:true});
+  say('Sauvegarde réinitialisée : nouvelle aventure prête !');
+}
+
+function refugeWink(found,total){
+  if(found===0)return 'Le refuge est encore calme : libère un animal sur la grille pour lui offrir un premier foyer.';
+  if(found<10)return 'Les premiers pensionnaires se sont installés — chacun a sa petite histoire.';
+  if(found<total)return 'Le refuge prend vie ! Continue à explorer les grilles et la série 🔥 pour les légendaires.';
+  return 'Refuge au complet (30/30) ! Tous les pensionnaires ont trouvé refuge.';
+}
 
 function refreshHome(){
   const found=ANIMALS.filter(a=>zoo[a.id]).length;
@@ -1019,11 +1071,13 @@ function refreshHome(){
 function openTitle(){
   clearTimeout(clutchTimer);
   $('clutch-banner').hidden=true;
+  disarmReset();
   refreshHome();
   $('title-screen').hidden=false;
 }
 
 function closeTitle(){
+  disarmReset();
   $('title-screen').hidden=true;
 }
 
@@ -1670,10 +1724,23 @@ $('hs-succes').onclick=openBadges;
 $('hs-rules').onclick=()=>openSlides();
 $('hs-tut').onclick=startTut;
 $('hs-snd').onclick=()=>{sound=!sound;refreshHome();$('snd').textContent=sound?'🔊 Son':'🔇 Muet'};
+$('hs-reset').onclick=()=>{
+  const btn=$('hs-reset');
+  if(!resetArmed){
+    resetArmed=true;
+    btn.textContent='Confirmer la réinitialisation ?';
+    btn.classList.add('reset-armed');
+    clearTimeout(resetTimer);
+    resetTimer=setTimeout(disarmReset,4000);
+    return;
+  }
+  wipeSaveData();
+};
 
 $('refuge').onclick=()=>{
   const found=ANIMALS.filter(a=>zoo[a.id]).length;
   $('zc').textContent=`${found}/${ANIMALS.length} animaux découverts · Touche un animal pour ouvrir sa fiche`;
+  $('zw').textContent=refugeWink(found,ANIMALS.length);
   const renderSection=(title,list)=>{
     if(!list.length)return '';
     const cards=list.map(a=>{
